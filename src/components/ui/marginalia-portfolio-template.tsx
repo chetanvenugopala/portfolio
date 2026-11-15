@@ -73,7 +73,7 @@ export type MgnCertification = { title: string; issuer?: string; issued?: string
 export type MgnLanguage = { name: string; level: string; value: number }
 export type MgnFact = { doodle: MgnDoodle; text: string }
 export type MgnLink = { label: string; href: string }
-export type MgnSection = "cover" | "hello" | "education" | "certifications" | "skills" | "projects" | "cases" | "facts" | "thanks"
+export type MgnSection = "cover" | "hello" | "education" | "certifications" | "skills" | "projects" | "cases" | "facts" | "thanks" | "contact"
 
 export type MarginaliaPortfolioTemplateProps = {
   name?: string
@@ -692,7 +692,7 @@ const DEFAULTS = {
   ] as MgnLink[],
   letter:
     "While I may be a junior with limited experience, I've got a passion for design and a drive to learn and grow.\n\nI'm not afraid of new challenges, and I'm confident that my creativity and curiosity would make me a valuable addition to your team.\n\nI know it may be a leap to take a chance on me, but with the right guidance I believe I can become the best designer you've ever hired.",
-  sections: ["cover", "hello", "education", "certifications", "skills", "projects", "cases", "facts", "thanks"] as MgnSection[],
+  sections: ["cover", "hello", "education", "certifications", "skills", "projects", "cases", "facts", "thanks", "contact"] as MgnSection[],
 }
 
 const SECTION_LABEL: { [k: string]: string } = {
@@ -705,6 +705,7 @@ const SECTION_LABEL: { [k: string]: string } = {
   cases: "case studies",
   facts: "fun facts",
   thanks: "thank you",
+  contact: "contact",
 }
 // #endregion content
 
@@ -953,6 +954,33 @@ const CSS = `
 .mgn-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:clamp(36px,5cqi,70px);margin-top:clamp(36px,5cqi,70px);border-top:1px solid var(--rule);font-size:12px;letter-spacing:.06em;color:var(--muted);max-width:1500px;margin-left:auto;margin-right:auto}
 .mgn-foot button{font-family:var(--mgn-hand);font-size:21px;letter-spacing:0;color:var(--mgn-pen);display:flex;align-items:center;gap:6px}
 
+/* contact */
+.mgn-contact{max-width:1100px;width:100%;margin:0 auto}
+.mgn-contact-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:clamp(28px,4cqi,56px)}
+.mgn-contact-title{font-size:clamp(54px,8.6cqi,150px);margin:0;color:var(--fg)}
+.mgn-contact-intro{font-size:clamp(14px,1.2cqi,18px);line-height:1.65;max-width:44ch;margin:18px 0 0;color:var(--muted)}
+.mgn-contact-aside{font-family:var(--mgn-hand);font-size:clamp(20px,2.2cqi,31px);color:var(--mgn-pen);max-width:10em;transform:rotate(-3deg);margin-bottom:8px}
+.mgn-contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.mgn-contact-field{display:grid;gap:8px;min-width:0}
+.mgn-contact-field>span{font-size:13px;letter-spacing:.04em;color:var(--muted)}
+.mgn-contact-field input,.mgn-contact-field select,.mgn-contact-field textarea{width:100%;min-width:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:12px 2px;color:var(--mgn-ink);font:400 16px/1.45 var(--mgn-body);outline:none}
+.mgn-contact-field input:focus,.mgn-contact-field select:focus,.mgn-contact-field textarea:focus{border-color:var(--mgn-pen);box-shadow:0 1px 0 var(--mgn-pen)}
+.mgn-contact-field input::placeholder,.mgn-contact-field textarea::placeholder{color:color-mix(in oklab,var(--mgn-ink) 42%,var(--mgn-paper))}
+.mgn-contact-field select{appearance:auto;cursor:pointer}
+.mgn-contact-message{grid-column:1/-1}
+.mgn-contact-field textarea{min-height:118px;resize:vertical}
+.mgn-contact-social-extra{display:grid;grid-template-columns:minmax(120px,.65fr) minmax(0,1.35fr);gap:20px;grid-column:1/-1}
+.mgn-contact-actions{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:4px}
+.mgn-contact-submit{display:inline-flex;align-items:center;gap:12px;padding:13px 20px;border-radius:999px;background:var(--mgn-ink)!important;color:var(--mgn-paper)!important;font-size:14px;font-weight:500;transition:transform .2s,opacity .2s}
+.mgn-contact-submit:hover{transform:translateY(-2px)}
+.mgn-contact-submit:disabled{cursor:wait;opacity:.65}
+.mgn-contact-submit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.mgn-contact-privacy{font-size:12px;line-height:1.5;color:var(--muted);max-width:42ch}
+.mgn-contact-status{grid-column:1/-1;min-height:1.5em;font-size:14px;color:var(--mgn-ink)}
+.mgn-contact-status[data-state=error]{color:#a33131}
+.mgn-contact-status[data-state=success]{color:#28654d}
+.mgn-contact-honey{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
 @container (max-width:860px){
   .mgn-two,.mgn-edu,.mgn-skills-top,.mgn-skills-low,.mgn-case,.mgn-thanks{grid-template-columns:minmax(0,1fr)}
   .mgn-cert-grid{grid-template-columns:minmax(0,1fr)}
@@ -968,6 +996,8 @@ const CSS = `
   .mgn-deal-head,.mgn-facts-head{flex-direction:column;align-items:flex-start}
   .mgn-facts-head .mgn-hd{order:-1}
   .mgn-deal-note{text-align:left}
+  .mgn-contact-head{align-items:flex-start}
+  .mgn-contact-form{gap:20px}
   .mgn-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mgn-fact:nth-child(n){transform:none}
   .mgn-fact:nth-child(even){transform:translateY(26px)}
@@ -989,6 +1019,13 @@ const CSS = `
   .mgn-deal-note{max-width:20em;font-size:20px}
   .mgn-card-tag{display:none}
   .mgn-card-label{font-size:clamp(15px,4.2cqi,19px);white-space:normal;text-align:center;line-height:1.15}
+  .mgn-contact-head{flex-direction:column;gap:12px;margin-bottom:26px}
+  .mgn-contact-title{font-size:clamp(46px,13cqi,68px)}
+  .mgn-contact-aside{font-size:20px;margin:0}
+  .mgn-contact-form{grid-template-columns:minmax(0,1fr);gap:18px}
+  .mgn-contact-message,.mgn-contact-social-extra,.mgn-contact-actions,.mgn-contact-status{grid-column:1}
+  .mgn-contact-social-extra{grid-template-columns:minmax(0,1fr);gap:14px}
+  .mgn-contact-field input,.mgn-contact-field select,.mgn-contact-field textarea{font-size:16px}
   .mgn-lang{grid-template-columns:5.5em 3em minmax(0,1fr)}
   .mgn-qr-wrap{grid-template-columns:minmax(0,1fr)}
 }
@@ -2102,6 +2139,135 @@ function Thanks({ info, thanks, portrait, name, email, links, letter, signature,
   )
 }
 
+function Contact({ info, email, name, year, docLabel, onTop }: {
+  info: SheetInfo; email: string; name: string; year: string; docLabel: string; onTop: () => void
+}) {
+  const [platform, setPlatform] = React.useState("")
+  const [sending, setSending] = React.useState(false)
+  const [state, setState] = React.useState<"idle" | "success" | "error">("idle")
+  const [status, setStatus] = React.useState("")
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (sending) return
+    setSending(true)
+    setState("idle")
+    setStatus("")
+    const form = event.currentTarget
+    const values = new FormData(form)
+    const emailAddress = String(values.get("email") || "").trim()
+    const visitorName = String(values.get("name") || "").trim()
+    const payload: Record<string, string> = {
+      name: visitorName,
+      email: emailAddress,
+      phone: String(values.get("phone") || "").trim(),
+      social_platform: String(values.get("social_platform") || ""),
+      social_platform_name: String(values.get("social_platform_name") || "").trim(),
+      social_link: String(values.get("social_link") || "").trim(),
+      message: String(values.get("message") || "").trim(),
+      _replyto: emailAddress,
+      _subject: `Portfolio contact request from ${visitorName}`,
+      _template: "table",
+      _honey: String(values.get("_honey") || ""),
+    }
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(email), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok || !(result.success === true || String(result.success).toLowerCase() === "true")) {
+        throw new Error("The message could not be sent. Please try again or email me directly.")
+      }
+      form.reset()
+      setPlatform("")
+      setState("success")
+      setStatus("Your note was sent. Thanks for reaching out!")
+    } catch (error) {
+      setState("error")
+      setStatus(error instanceof Error ? error.message : "The message could not be sent. Please try again or email me directly.")
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <Sheet info={info}>
+      <div className="mgn-contact">
+        <div className="mgn-contact-head">
+          <div>
+            <Heading text="Contact me" seed={17} className="mgn-contact-title" />
+            <p className="mgn-contact-intro">Have a project, opportunity, or question? Leave your details and I’ll get back to you.</p>
+          </div>
+          <span className="mgn-contact-aside">I’d love to hear from you</span>
+        </div>
+        <form className="mgn-contact-form" onSubmit={submit}>
+          <label className="mgn-contact-field">
+            <span>Name <b aria-hidden="true">*</b></span>
+            <input name="name" autoComplete="name" maxLength={100} required placeholder="Your name" />
+          </label>
+          <label className="mgn-contact-field">
+            <span>Email <b aria-hidden="true">*</b></span>
+            <input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@example.com" />
+          </label>
+          <label className="mgn-contact-field">
+            <span>Mobile number <i>(optional)</i></span>
+            <input name="phone" type="tel" autoComplete="tel" maxLength={32} placeholder="Your number" />
+          </label>
+          <label className="mgn-contact-field">
+            <span>Social profile <i>(optional)</i></span>
+            <select name="social_platform" value={platform} onChange={(event) => setPlatform(event.target.value)}>
+              <option value="">No social link</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="GitHub">GitHub</option>
+              <option value="Instagram">Instagram</option>
+              <option value="X">X</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          {platform && (
+            <div className="mgn-contact-social-extra">
+              {platform === "Other" && (
+                <label className="mgn-contact-field">
+                  <span>Platform name</span>
+                  <input name="social_platform_name" maxLength={60} required placeholder="Name of platform" />
+                </label>
+              )}
+              <label className="mgn-contact-field">
+                <span>Profile link</span>
+                <input name="social_link" type="url" maxLength={500} required placeholder="https://…" />
+              </label>
+            </div>
+          )}
+          <label className="mgn-contact-field mgn-contact-message">
+            <span>Message <i>(optional)</i></span>
+            <textarea name="message" maxLength={3000} placeholder="What would you like to talk about?" />
+          </label>
+          <label className="mgn-contact-honey" aria-hidden="true">
+            Leave this field empty
+            <input name="_honey" tabIndex={-1} autoComplete="off" />
+          </label>
+          <div className="mgn-contact-actions">
+            <button className="mgn-contact-submit" type="submit" disabled={sending}>
+              {sending ? "Sending…" : "Send message"}
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg>
+            </button>
+            <span className="mgn-contact-privacy">Your details are sent through FormSubmit to Chetan by email.</span>
+          </div>
+          <p className="mgn-contact-status" data-state={state} role="status" aria-live="polite">{status}</p>
+        </form>
+      </div>
+      <footer className="mgn-foot">
+        <span>{name} {year}</span>
+        <span>{docLabel}</span>
+        <span>Contact</span>
+        <button onClick={onTop}>back to top<svg viewBox="0 0 16 22" width="14" height="20" className="mgn-ink" aria-hidden="true"><path d="M8 20C6 14 10 8 8 3" /><path d="M3 8l5-5 5 5" /></svg></button>
+      </footer>
+    </Sheet>
+  )
+}
+
 function Chrome({ year, docLabel, name, items, secRef, onJump }: {
   year: string; docLabel: string; name: string; items: { id: string; label: string }[]
   secRef: React.MutableRefObject<HTMLSpanElement | null>; onJump: (id: string) => void
@@ -2498,6 +2664,8 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
               <Thanks key={info.id} info={info} thanks={thanks} portrait={portrait} name={name} email={email} links={links} letter={letter}
                 signature={signature} title={title} year={year} docLabel={docLabel} onTop={toTop} />
             )
+          case "contact":
+            return <Contact key={info.id} info={info} email={email} name={name} year={year} docLabel={docLabel} onTop={toTop} />
           default:
             return null
         }
