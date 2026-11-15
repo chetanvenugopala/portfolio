@@ -2233,16 +2233,14 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     const el = rootRef.current && (rootRef.current.querySelector('[data-sheet="' + id + '"]') as HTMLElement | null)
     if (!el) return
     const y = el.getBoundingClientRect().top + window.scrollY
-    if (reducedMotion()) window.scrollTo(0, y)
-    else gsap.to(window, { scrollTo: { y, autoKill: true }, duration: 1.3, ease: "power3.inOut" })
+    window.scrollTo({ top: y, behavior: reducedMotion() ? "auto" : "smooth" })
   }, [])
 
   const toTop = React.useCallback(() => {
     const root = rootRef.current
     if (!root) return
     const y = root.getBoundingClientRect().top + window.scrollY
-    if (reducedMotion()) window.scrollTo(0, y)
-    else gsap.to(window, { scrollTo: { y, autoKill: true }, duration: 1.6, ease: "power3.inOut" })
+    window.scrollTo({ top: y, behavior: reducedMotion() ? "auto" : "smooth" })
   }, [])
 
   useIso(() => {
