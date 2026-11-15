@@ -996,8 +996,8 @@ const CSS = `
   .mgn-sig{right:2%}
   .mgn-deal{height:auto}
   .mgn-deal-stage{position:relative;top:auto;height:auto;min-height:0;overflow:visible;padding-top:80px}
-  .mgn-row{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-content:start;gap:36px 18px;margin-top:30px}
-  .mgn-card{width:min(100%,190px)}
+  .mgn-row{flex:1;display:flex;justify-content:flex-start;align-items:center;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:8px;scrollbar-width:thin;scrollbar-color:var(--mgn-pen) transparent;margin-top:30px;padding:26px 8px 16px}
+  .mgn-card{width:min(30cqi,190px);scroll-snap-align:center;scroll-snap-stop:always}
   .mgn-deal-head,.mgn-facts-head{flex-direction:column;align-items:flex-start}
   .mgn-facts-head .mgn-hd{order:-1}
   .mgn-deal-note{text-align:left}
@@ -1024,8 +1024,8 @@ const CSS = `
   .mgn-cover-meta>:last-child{grid-column:2;grid-row:1;justify-self:end;min-width:0;max-width:100%;text-align:right;overflow-wrap:anywhere}
   .mgn-skill-list{columns:1}
   .mgn-index ol{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
-  .mgn-card{width:min(100%,150px)}
-  .mgn-row{gap:30px 12px;margin-top:24px}
+  .mgn-card{width:min(76cqi,210px)}
+  .mgn-row{gap:14px;margin-top:24px;padding:24px 8px 14px}
   .mgn-deal-stage{padding:74px 16px 44px}
   .mgn-deal-head{gap:12px}
   .mgn-deal-head .mgn-hd{font-size:clamp(48px,13cqi,72px)}
@@ -2008,7 +2008,7 @@ function Case({ info, p, i, flip }: { info: SheetInfo; p: MgnProject; i: number;
           )}
           {p.href && (
             <a className="mgn-visit" href={p.href} target="_blank" rel="noreferrer">
-              see the full case study
+              Explore the project
               <svg viewBox="0 0 34 16" className="mgn-ink" aria-hidden="true">
                 <path d="M2 9c8-3 18-3 29-1" />
                 <path d="M25 3l6 5-6 5" />
