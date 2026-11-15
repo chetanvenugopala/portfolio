@@ -955,22 +955,23 @@ const CSS = `
 .mgn-foot button{font-family:var(--mgn-hand);font-size:21px;letter-spacing:0;color:var(--mgn-pen);display:flex;align-items:center;gap:6px}
 
 /* contact */
+.mgn-contact-sheet{min-height:0;justify-content:flex-start;padding-top:clamp(88px,9cqi,116px);padding-bottom:clamp(30px,4cqi,54px)}
 .mgn-contact{max-width:1100px;width:100%;margin:0 auto}
-.mgn-contact-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:clamp(28px,4cqi,56px)}
+.mgn-contact-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(20px,3cqi,38px)}
 .mgn-contact-title{font-size:clamp(54px,8.6cqi,150px);margin:0;color:var(--fg)}
-.mgn-contact-intro{font-size:clamp(14px,1.2cqi,18px);line-height:1.65;max-width:44ch;margin:18px 0 0;color:var(--muted)}
+.mgn-contact-intro{font-size:clamp(14px,1.2cqi,18px);line-height:1.55;max-width:44ch;margin:12px 0 0;color:var(--muted)}
 .mgn-contact-aside{font-family:var(--mgn-hand);font-size:clamp(20px,2.2cqi,31px);color:var(--mgn-pen);max-width:10em;transform:rotate(-3deg);margin-bottom:8px}
-.mgn-contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
-.mgn-contact-field{display:grid;gap:8px;min-width:0}
+.mgn-contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.mgn-contact-field{display:grid;gap:5px;min-width:0}
 .mgn-contact-field>span{font-size:13px;letter-spacing:.04em;color:var(--muted)}
-.mgn-contact-field input,.mgn-contact-field select,.mgn-contact-field textarea{width:100%;min-width:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:12px 2px;color:var(--mgn-ink);font:400 16px/1.45 var(--mgn-body);outline:none}
+.mgn-contact-field input,.mgn-contact-field select,.mgn-contact-field textarea{width:100%;min-width:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:9px 2px;color:var(--mgn-ink);font:400 16px/1.4 var(--mgn-body);outline:none}
 .mgn-contact-field input:focus,.mgn-contact-field select:focus,.mgn-contact-field textarea:focus{border-color:var(--mgn-pen);box-shadow:0 1px 0 var(--mgn-pen)}
 .mgn-contact-field input::placeholder,.mgn-contact-field textarea::placeholder{color:color-mix(in oklab,var(--mgn-ink) 42%,var(--mgn-paper))}
 .mgn-contact-field select{appearance:auto;cursor:pointer}
 .mgn-contact-message{grid-column:1/-1}
-.mgn-contact-field textarea{min-height:118px;resize:vertical}
+.mgn-contact-field textarea{min-height:82px;resize:vertical}
 .mgn-contact-social-extra{display:grid;grid-template-columns:minmax(120px,.65fr) minmax(0,1.35fr);gap:20px;grid-column:1/-1}
-.mgn-contact-actions{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:4px}
+.mgn-contact-actions{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:0}
 .mgn-contact-submit{display:inline-flex;align-items:center;gap:12px;padding:13px 20px;border-radius:999px;background:var(--mgn-ink)!important;color:var(--mgn-paper)!important;font-size:14px;font-weight:500;transition:transform .2s,opacity .2s}
 .mgn-contact-submit:hover{transform:translateY(-2px)}
 .mgn-contact-submit:disabled{cursor:wait;opacity:.65}
@@ -980,6 +981,7 @@ const CSS = `
 .mgn-contact-status[data-state=error]{color:#a33131}
 .mgn-contact-status[data-state=success]{color:#28654d}
 .mgn-contact-honey{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.mgn-contact-sheet>.mgn-foot{padding-top:20px;margin-top:20px}
 
 @container (max-width:860px){
   .mgn-two,.mgn-edu,.mgn-skills-top,.mgn-skills-low,.mgn-case,.mgn-thanks{grid-template-columns:minmax(0,1fr)}
@@ -997,7 +999,8 @@ const CSS = `
   .mgn-facts-head .mgn-hd{order:-1}
   .mgn-deal-note{text-align:left}
   .mgn-contact-head{align-items:flex-start}
-  .mgn-contact-form{gap:20px}
+  .mgn-contact-sheet{padding-top:82px;padding-bottom:32px}
+  .mgn-contact-form{gap:14px 20px}
   .mgn-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mgn-fact:nth-child(n){transform:none}
   .mgn-fact:nth-child(even){transform:translateY(26px)}
@@ -1019,13 +1022,18 @@ const CSS = `
   .mgn-deal-note{max-width:20em;font-size:20px}
   .mgn-card-tag{display:none}
   .mgn-card-label{font-size:clamp(15px,4.2cqi,19px);white-space:normal;text-align:center;line-height:1.15}
-  .mgn-contact-head{flex-direction:column;gap:12px;margin-bottom:26px}
-  .mgn-contact-title{font-size:clamp(46px,13cqi,68px)}
-  .mgn-contact-aside{font-size:20px;margin:0}
-  .mgn-contact-form{grid-template-columns:minmax(0,1fr);gap:18px}
+  .mgn-contact-sheet{padding:68px 16px 24px}
+  .mgn-contact-head{flex-direction:column;gap:8px;margin-bottom:18px}
+  .mgn-contact-title{font-size:clamp(42px,11cqi,62px)}
+  .mgn-contact-intro{margin-top:8px}
+  .mgn-contact-aside{display:none}
+  .mgn-contact-form{grid-template-columns:minmax(0,1fr);gap:10px}
   .mgn-contact-message,.mgn-contact-social-extra,.mgn-contact-actions,.mgn-contact-status{grid-column:1}
   .mgn-contact-social-extra{grid-template-columns:minmax(0,1fr);gap:14px}
-  .mgn-contact-field input,.mgn-contact-field select,.mgn-contact-field textarea{font-size:16px}
+  .mgn-contact-field input,.mgn-contact-field select,.mgn-contact-field textarea{font-size:16px;padding:7px 2px}
+  .mgn-contact-field textarea{min-height:64px}
+  .mgn-contact-privacy{max-width:28ch}
+  .mgn-contact-sheet>.mgn-foot{padding-top:16px;margin-top:16px;gap:10px}
   .mgn-lang{grid-template-columns:5.5em 3em minmax(0,1fr)}
   .mgn-qr-wrap{grid-template-columns:minmax(0,1fr)}
 }
@@ -2139,6 +2147,38 @@ function Thanks({ info, thanks, portrait, name, email, links, letter, signature,
   )
 }
 
+const CONTACT_PROFANITY = new Set([
+  "arse", "asshole", "bastard", "bitch", "bollocks", "bullshit", "cock", "crap", "cunt", "damn",
+  "dick", "fucker", "fuck", "motherfucker", "piss", "prick", "shit", "slut", "twat", "whore",
+])
+
+function hasContactProfanity(value: string): boolean {
+  const words = value.normalize("NFKD").toLocaleLowerCase().match(/[\p{L}]+/gu) || []
+  return words.some((word) => CONTACT_PROFANITY.has(word))
+}
+
+function contactNameIssue(value: string): string {
+  const name = value.trim().replace(/\s+/g, " ")
+  const letters = name.match(/[\p{L}]/gu) || []
+  if (letters.length < 2 || name.length > 100 || !/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*[\p{L}\p{M}]$/u.test(name)) {
+    return "Enter a name using at least two letters. Spaces, apostrophes, dots, and hyphens are okay."
+  }
+  if (hasContactProfanity(name)) return "Please remove profanity from the name."
+  return ""
+}
+
+function contactEmailIssue(value: string): string {
+  const address = value.trim()
+  const at = address.indexOf("@")
+  if (address.length > 254 || at < 1 || at !== address.lastIndexOf("@")) return "Enter a valid email address."
+  const local = address.slice(0, at)
+  const domain = address.slice(at + 1)
+  const labels = domain.split(".")
+  if (local.length > 64 || local.startsWith(".") || local.endsWith(".") || local.includes("..") || !/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local)) return "Enter a valid email address."
+  if (domain.length > 253 || labels.length < 2 || labels.some((label) => !label || label.length > 63 || !/^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/i.test(label)) || labels[labels.length - 1].length < 2) return "Enter an email with a valid domain, like you@example.com."
+  return ""
+}
+
 function Contact({ info, email, name, year, docLabel, onTop }: {
   info: SheetInfo; email: string; name: string; year: string; docLabel: string; onTop: () => void
 }) {
@@ -2150,13 +2190,41 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (sending) return
-    setSending(true)
-    setState("idle")
-    setStatus("")
     const form = event.currentTarget
     const values = new FormData(form)
     const emailAddress = String(values.get("email") || "").trim()
     const visitorName = String(values.get("name") || "").trim()
+    const nameField = form.elements.namedItem("name") as HTMLInputElement
+    const emailField = form.elements.namedItem("email") as HTMLInputElement
+    const messageField = form.elements.namedItem("message") as HTMLTextAreaElement
+    const socialNameField = form.elements.namedItem("social_platform_name") as HTMLInputElement | null
+    const nameIssue = contactNameIssue(visitorName)
+    const emailIssue = contactEmailIssue(emailAddress)
+    nameField.setCustomValidity(nameIssue)
+    emailField.setCustomValidity(emailIssue)
+    if (nameIssue || emailIssue) {
+      setState("error")
+      setStatus(nameIssue || emailIssue)
+      if (nameIssue) nameField.reportValidity()
+      else emailField.reportValidity()
+      return
+    }
+    const profaneField = [
+      { field: nameField, value: visitorName },
+      { field: messageField, value: String(values.get("message") || "") },
+      ...(socialNameField ? [{ field: socialNameField, value: socialNameField.value }] : []),
+    ].find(({ value }) => hasContactProfanity(value))
+    if (profaneField) {
+      const message = "Please remove profanity before sending."
+      profaneField.field.setCustomValidity(message)
+      setState("error")
+      setStatus(message)
+      profaneField.field.reportValidity()
+      return
+    }
+    setSending(true)
+    setState("idle")
+    setStatus("")
     const payload: Record<string, string> = {
       name: visitorName,
       email: emailAddress,
@@ -2194,7 +2262,7 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
   }
 
   return (
-    <Sheet info={info}>
+    <Sheet info={info} className="mgn-contact-sheet">
       <div className="mgn-contact">
         <div className="mgn-contact-head">
           <div>
@@ -2206,11 +2274,11 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
         <form className="mgn-contact-form" onSubmit={submit}>
           <label className="mgn-contact-field">
             <span>Name <b aria-hidden="true">*</b></span>
-            <input name="name" autoComplete="name" maxLength={100} required placeholder="Your name" />
+            <input name="name" autoComplete="name" minLength={2} maxLength={100} required placeholder="Your name" onInput={(event) => event.currentTarget.setCustomValidity("")} />
           </label>
           <label className="mgn-contact-field">
             <span>Email <b aria-hidden="true">*</b></span>
-            <input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@example.com" />
+            <input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required placeholder="you@example.com" onInput={(event) => event.currentTarget.setCustomValidity("")} />
           </label>
           <label className="mgn-contact-field">
             <span>Mobile number <i>(optional)</i></span>
@@ -2232,7 +2300,7 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
               {platform === "Other" && (
                 <label className="mgn-contact-field">
                   <span>Platform name</span>
-                  <input name="social_platform_name" maxLength={60} required placeholder="Name of platform" />
+                  <input name="social_platform_name" maxLength={60} required placeholder="Name of platform" onInput={(event) => event.currentTarget.setCustomValidity("")} />
                 </label>
               )}
               <label className="mgn-contact-field">
@@ -2243,7 +2311,7 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
           )}
           <label className="mgn-contact-field mgn-contact-message">
             <span>Message <i>(optional)</i></span>
-            <textarea name="message" maxLength={3000} placeholder="What would you like to talk about?" />
+            <textarea name="message" maxLength={3000} placeholder="What would you like to talk about?" onInput={(event) => event.currentTarget.setCustomValidity("")} />
           </label>
           <label className="mgn-contact-honey" aria-hidden="true">
             Leave this field empty
