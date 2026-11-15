@@ -961,8 +961,10 @@ const CSS = `
   .mgn-letter{justify-self:start}
   .mgn-hello-copy .mgn-p{text-align:left;hyphens:manual}
   .mgn-sig{right:2%}
-  .mgn-row{flex-wrap:wrap;align-content:center;gap:34px 18px}
-  .mgn-card{width:clamp(76px,25cqi,170px)}
+  .mgn-deal{height:auto}
+  .mgn-deal-stage{position:relative;top:auto;height:auto;min-height:0;overflow:visible;padding-top:80px}
+  .mgn-row{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-content:start;gap:36px 18px;margin-top:30px}
+  .mgn-card{width:min(100%,190px)}
   .mgn-deal-head,.mgn-facts-head{flex-direction:column;align-items:flex-start}
   .mgn-facts-head .mgn-hd{order:-1}
   .mgn-deal-note{text-align:left}
@@ -970,17 +972,23 @@ const CSS = `
   .mgn-fact:nth-child(n){transform:none}
   .mgn-fact:nth-child(even){transform:translateY(26px)}
 }
-@container (max-width:520px){
-  .mgn-bar{grid-template-columns:auto 1fr;font-size:11px}
+@container (max-width:680px){
+  .mgn-bar{grid-template-columns:1fr auto;gap:8px;padding:14px 16px 12px;font-size:11px}
   .mgn-bar>:first-child{display:none}
-  .mgn-bar>:nth-child(2){justify-self:start}
+  .mgn-bar>:nth-child(2){justify-self:start;white-space:nowrap}
   .mgn-bar-name{display:none}
+  .mgn-bar-right{min-width:0;gap:8px}
+  .mgn-bar-sec{min-width:0;max-width:10ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mgn-skill-list{columns:1}
   .mgn-index ol{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
-  .mgn-card{width:23cqi}
-  .mgn-row{gap:22px 12px}
-  .mgn-deal-stage{padding-top:64px}
+  .mgn-card{width:min(100%,150px)}
+  .mgn-row{gap:30px 12px;margin-top:24px}
+  .mgn-deal-stage{padding:74px 16px 44px}
+  .mgn-deal-head{gap:12px}
+  .mgn-deal-head .mgn-hd{font-size:clamp(48px,13cqi,72px)}
+  .mgn-deal-note{max-width:20em;font-size:20px}
   .mgn-card-tag{display:none}
+  .mgn-card-label{font-size:clamp(15px,4.2cqi,19px);white-space:normal;text-align:center;line-height:1.15}
   .mgn-lang{grid-template-columns:5.5em 3em minmax(0,1fr)}
   .mgn-qr-wrap{grid-template-columns:minmax(0,1fr)}
 }
@@ -2258,6 +2266,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     const W0 = "inset(-40% 100% -40% -6%)"
     const W1 = "inset(-40% -14% -40% -6%)"
     const mm = gsap.matchMedia()
+    const dealMm = gsap.matchMedia()
     mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (c) => {
       const motion = !!(c.conditions && c.conditions.motion)
 
@@ -2387,8 +2396,9 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
         )
       })
 
-      // the projects: a shuffled pile deals itself into a row while the sheet holds still
-      q(".mgn-deal").forEach((sec) => {
+      // Keep the pinned card-deal animation on wide screens. Compact layouts
+      // use a normal two-column grid so every project stays visible and scrollable.
+      dealMm.add("(min-width: 861px)", () => q(".mgn-deal").forEach((sec) => {
         const cards = Array.from(sec.querySelectorAll(".mgn-card")) as HTMLElement[]
         if (!cards.length) return
         const n = cards.length
@@ -2412,7 +2422,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
         play(tl, sec.querySelectorAll(".mgn-card-write"), { clipPath: W0 }, { clipPath: W1, duration: 0.5, stagger: 0.08, ease: "none" }, ">-0.3")
         play(tl, sec.querySelectorAll(".mgn-card-tag .mgn-draw"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, stagger: 0.04, ease: "none" }, "<0.1")
         tl.to({}, { duration: 0.4 })
-      })
+      }))
 
       // case studies: the side phones fan out from behind, the front one turns to face you, all parallax
       q(".mgn-case-wrap").forEach((sec) => {
@@ -2441,6 +2451,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
       window.clearTimeout(t)
       ro.disconnect()
       window.removeEventListener("load", refresh)
+      dealMm.revert()
       mm.revert()
     }
   }, [animKey])
