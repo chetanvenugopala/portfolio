@@ -787,7 +787,7 @@ const CSS = `
 .mgn-sig{position:absolute;right:-1%;top:-.55em;transform:rotate(-7deg);font-size:clamp(30px,4.4cqi,72px);white-space:nowrap;cursor:default;z-index:2}
 .mgn-sig-arrow{position:absolute;right:calc(100% - .55em);top:.5em;width:2.3em;height:auto;aspect-ratio:150/110;stroke-width:2.1}
 .mgn-pill-wrap{position:relative;margin-top:clamp(8px,1.2cqi,18px);align-self:flex-end;margin-right:6%}
-.mgn-pill{position:relative;display:inline-block;padding:.32em 1.1em .36em;border:1.5px solid currentColor;border-radius:999px;font-size:clamp(12px,1.35cqi,19px);font-weight:400;letter-spacing:.02em;color:var(--fg)}
+.mgn-pill{position:relative;display:inline-block;padding:.32em .65em .36em;border:0;border-radius:0;font-size:clamp(12px,1.35cqi,19px);font-weight:400;letter-spacing:.02em;color:var(--fg)}
 .mgn-cover-meta{position:absolute;left:clamp(18px,5.2cqi,92px);right:clamp(18px,5.2cqi,92px);bottom:clamp(20px,3cqi,40px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
 .mgn-hint{display:flex;align-items:center;gap:6px;font-family:var(--mgn-hand);font-size:22px;letter-spacing:0;color:var(--mgn-pen)}
 .mgn-hint svg{width:22px;height:40px;animation:mgn-bob 2.2s ease-in-out infinite}
@@ -811,9 +811,10 @@ const CSS = `
 /* education */
 .mgn-edu{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6cqi,110px);max-width:1500px;margin:0 auto;align-items:start}
 .mgn-edu-intro{max-width:46ch;margin-top:clamp(14px,2cqi,28px)}
-.mgn-edu-list{list-style:none;padding:0;margin:clamp(26px,3.4cqi,52px) 0 0;display:grid;gap:clamp(16px,1.8cqi,26px)}
-.mgn-edu-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline}
-.mgn-edu-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--fg);transform:translateY(-3px)}
+.mgn-edu-list{position:relative;list-style:none;padding:0;margin:clamp(26px,3.4cqi,52px) 0 0;display:grid;gap:clamp(16px,1.8cqi,26px)}
+.mgn-edu-list::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:1px;background:var(--rule)}
+.mgn-edu-list li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline}
+.mgn-edu-list li::before{content:"";position:relative;z-index:1;width:6px;height:6px;border-radius:50%;background:var(--fg);transform:translateY(-3px)}
 .mgn-edu-t{font-weight:500;font-size:clamp(14px,1.2cqi,18px)}
 .mgn-edu-s{font-size:clamp(12px,.98cqi,14px);color:var(--muted);margin-top:3px}
 .mgn-certs{max-width:1500px;margin:0 auto;width:100%}
@@ -1003,6 +1004,9 @@ const CSS = `
   .mgn-facts-head .mgn-hd{order:-1}
   .mgn-deal-note{text-align:left}
   .mgn-contact-head{align-items:flex-start}
+  .mgn-edu-sheet{padding-top:74px;padding-bottom:34px}
+  .mgn-edu-list{gap:14px;margin-top:20px}
+  .mgn-edu-list li{gap:10px}
   .mgn-contact-sheet{padding-top:82px;padding-bottom:32px}
   .mgn-contact-form{gap:14px 20px}
   .mgn-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1046,6 +1050,13 @@ const CSS = `
   .mgn-contact-field textarea{min-height:64px}
   .mgn-contact-privacy{max-width:28ch}
   .mgn-contact-sheet>.mgn-foot{padding-top:16px;margin-top:16px;gap:10px}
+  .mgn-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding-top:24px;margin-top:24px}
+  .mgn-foot>span{min-width:0;overflow-wrap:anywhere}
+  .mgn-foot>span:first-child{grid-column:1/-1}
+  .mgn-foot>span:nth-child(2){grid-column:1}
+  .mgn-foot>span:nth-child(3){grid-column:2;text-align:right}
+  .mgn-foot>button{grid-column:1/-1;justify-self:end}
+  .mgn-contact-sheet>.mgn-foot{padding-top:16px;margin-top:16px}
   .mgn-lang{grid-template-columns:5.5em 3em minmax(0,1fr)}
   .mgn-qr-wrap{grid-template-columns:minmax(0,1fr)}
 }
@@ -1755,7 +1766,7 @@ function Education({ info, intro, education, cvUrl, cvNote, languages }: {
   info: SheetInfo; intro: string; education: MgnEducation[]; cvUrl: string | null; cvNote: string; languages: MgnLanguage[]
 }) {
   return (
-    <Sheet info={info}>
+    <Sheet info={info} className="mgn-edu-sheet">
       <div className="mgn-edu">
         <div>
           <Heading text="Education" seed={11} />
