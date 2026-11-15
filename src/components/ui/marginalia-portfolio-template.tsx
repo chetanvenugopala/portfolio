@@ -2162,8 +2162,11 @@ function hasContactProfanity(value: string): boolean {
 function contactNameIssue(value: string): string {
   const name = value.trim().replace(/\s+/g, " ")
   const letters = name.match(/[\p{L}]/gu) || []
-  if (letters.length < 2 || name.length > 100 || !/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*[\p{L}\p{M}]$/u.test(name)) {
-    return "Enter a name using at least two letters. Spaces, apostrophes, dots, and hyphens are okay."
+  const distinctLetters = new Set(letters.map((letter) => letter.toLocaleLowerCase()))
+  const normalized = name.toLocaleLowerCase().replace(/[^\p{L}]/gu, "")
+  const placeholders = new Set(["abc", "asdf", "guest", "name", "none", "null", "qwerty", "test", "testing", "xxx"])
+  if (letters.length < 2 || distinctLetters.size < 2 || name.length > 100 || placeholders.has(normalized) || !/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*[\p{L}\p{M}]$/u.test(name)) {
+    return "Enter a real name with at least two different letters. Spaces, apostrophes, dots, and hyphens are okay."
   }
   if (hasContactProfanity(name)) return "Please remove profanity from the name."
   return ""
