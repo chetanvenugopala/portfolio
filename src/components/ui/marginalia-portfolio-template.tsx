@@ -1893,6 +1893,8 @@ function Skills({ info, tools, toolNote, intro, skills, books, booksNote }: {
                       src="java-cup.svg"
                       alt=""
                       aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
                     />
                   ) : t.mark.startsWith("brand:") ? (
                     <img
@@ -1900,6 +1902,8 @@ function Skills({ info, tools, toolNote, intro, skills, books, booksNote }: {
                       src={`https://cdn.simpleicons.org/${t.mark.slice(6)}/${t.fg.replace("#", "")}`}
                       alt=""
                       aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
                     />
                   ) : t.mark}
                 </button>
