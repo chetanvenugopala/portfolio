@@ -11,4 +11,4 @@ A personal portfolio website based on the Marginalia Portfolio template. Profile
 
 Edit `src/portfolio.tsx` to update profile details, projects, contact links, colors, or sections. Project cards link to their GitHub repositories.
 
-The portfolio uses the React + TypeScript component authored by Kedhareswer Naidu, which the supplied template README identifies as MIT licensed. Google Fonts and Unsplash images load remotely.
+The portfolio uses the React + TypeScript component authored by Kedhareswer Naidu, which the supplied template README identifies as MIT licensed. Simple Icons brand marks, Google Fonts and Unsplash images load remotely.
