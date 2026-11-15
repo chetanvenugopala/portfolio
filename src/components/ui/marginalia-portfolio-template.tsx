@@ -69,10 +69,11 @@ export type MgnProject = {
 
 export type MgnTool = { name: string; mark: string; bg: string; fg: string; note?: string }
 export type MgnEducation = { title: string; place?: string; period?: string; circled?: boolean }
+export type MgnCertification = { title: string; issuer?: string; issued?: string; expires?: string }
 export type MgnLanguage = { name: string; level: string; value: number }
 export type MgnFact = { doodle: MgnDoodle; text: string }
 export type MgnLink = { label: string; href: string }
-export type MgnSection = "cover" | "hello" | "education" | "skills" | "projects" | "cases" | "facts" | "thanks"
+export type MgnSection = "cover" | "hello" | "education" | "certifications" | "skills" | "projects" | "cases" | "facts" | "thanks"
 
 export type MarginaliaPortfolioTemplateProps = {
   name?: string
@@ -92,6 +93,7 @@ export type MarginaliaPortfolioTemplateProps = {
   bio?: string
   educationIntro?: string
   education?: MgnEducation[]
+  certifications?: MgnCertification[]
   /** What the QR code opens; null hides the code. */
   cvUrl?: string | null
   cvNote?: string
@@ -641,6 +643,7 @@ const DEFAULTS = {
     { title: "Erasmus — Études visuelles", place: "Université Paris 8", period: "2023", circled: true },
     { title: "B.A. Multimedia Sciences & Technologies", place: "University of Udine", period: "2021 — 26", circled: true },
   ] as MgnEducation[],
+  certifications: [] as MgnCertification[],
   cvUrl: "https://example.com/aurelia-sorel-cv.pdf",
   cvNote: "my curriculum vitae",
   languages: [
@@ -689,13 +692,14 @@ const DEFAULTS = {
   ] as MgnLink[],
   letter:
     "While I may be a junior with limited experience, I've got a passion for design and a drive to learn and grow.\n\nI'm not afraid of new challenges, and I'm confident that my creativity and curiosity would make me a valuable addition to your team.\n\nI know it may be a leap to take a chance on me, but with the right guidance I believe I can become the best designer you've ever hired.",
-  sections: ["cover", "hello", "education", "skills", "projects", "cases", "facts", "thanks"] as MgnSection[],
+  sections: ["cover", "hello", "education", "certifications", "skills", "projects", "cases", "facts", "thanks"] as MgnSection[],
 }
 
 const SECTION_LABEL: { [k: string]: string } = {
   cover: "cover",
   hello: "hello",
   education: "education",
+  certifications: "certifications",
   skills: "skills",
   projects: "projects",
   cases: "case studies",
@@ -811,6 +815,11 @@ const CSS = `
 .mgn-edu-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--fg);transform:translateY(-3px)}
 .mgn-edu-t{font-weight:500;font-size:clamp(14px,1.2cqi,18px)}
 .mgn-edu-s{font-size:clamp(12px,.98cqi,14px);color:var(--muted);margin-top:3px}
+.mgn-certs{max-width:1500px;margin:0 auto;width:100%}
+.mgn-cert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6cqi,22px);margin-top:clamp(24px,3cqi,44px)}
+.mgn-cert-card{border-top:1px solid var(--rule);padding-top:12px}
+.mgn-cert-title{font-size:clamp(14px,1.2cqi,18px);font-weight:500;line-height:1.35}
+.mgn-cert-meta{font-size:clamp(12px,.98cqi,14px);color:var(--muted);margin-top:4px}
 .mgn-qr-wrap{position:relative;display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,2.4cqi,36px);align-items:center}
 .mgn-qr{position:relative;display:block;width:clamp(120px,13cqi,190px);padding:10px;background:#fff;border-radius:10px;box-shadow:0 18px 40px -22px rgba(0,0,0,.35);transform:rotate(-2deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .mgn-qr:hover{transform:rotate(0deg) scale(1.06)}
@@ -831,6 +840,7 @@ const CSS = `
 .mgn-tool{position:relative;width:clamp(48px,4.6cqi,64px);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font-weight:600;font-size:clamp(16px,1.6cqi,22px);letter-spacing:-.02em;box-shadow:0 10px 22px -14px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.9,.2,1.3);font-family:var(--mgn-body)}
 .mgn-tool:hover,.mgn-tool:focus-visible,.mgn-tool[data-on=true]{transform:translateY(-8px) rotate(-6deg) scale(1.08)}
 .mgn-tool-logo{display:block;width:56%;height:56%;object-fit:contain}
+.mgn-tool-logo-java{width:76%;height:76%;object-fit:contain}
 .mgn-tool-note{min-height:2.2em;margin-top:6px;font-size:clamp(20px,2cqi,28px);padding-left:18px}
 .mgn-books{position:relative;justify-self:center;width:min(100%,360px)}
 .mgn-books>svg{display:block;width:100%;height:auto;overflow:visible}
@@ -876,6 +886,7 @@ const CSS = `
 
 /* case studies */
 .mgn-case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6cqi,110px);align-items:center;max-width:1560px;margin:0 auto}
+.mgn-case-wrap{padding-top:clamp(150px,15cqi,220px)}
 .mgn-case-wrap[data-flip=true] .mgn-case-copy{order:2}
 .mgn-eyebrow{font-size:clamp(19px,1.9cqi,27px)}
 .mgn-case-title{font-size:clamp(56px,8.2cqi,140px);margin:.12em 0 0;color:var(--fg)}
@@ -944,6 +955,7 @@ const CSS = `
 
 @container (max-width:860px){
   .mgn-two,.mgn-edu,.mgn-skills-top,.mgn-skills-low,.mgn-case,.mgn-thanks{grid-template-columns:minmax(0,1fr)}
+  .mgn-cert-grid{grid-template-columns:minmax(0,1fr)}
   .mgn-case-wrap[data-flip=true] .mgn-case-copy{order:0}
   .mgn-books{justify-self:start;width:min(80%,320px)}
   .mgn-letter{justify-self:start}
@@ -1745,6 +1757,25 @@ function Education({ info, intro, education, cvUrl, cvNote, languages }: {
   )
 }
 
+function Certifications({ info, certifications }: { info: SheetInfo; certifications: MgnCertification[] }) {
+  return (
+    <Sheet info={info}>
+      <div className="mgn-certs">
+        <Heading text="Certifications" seed={111} />
+        <p className="mgn-p mgn-edu-intro mgn-muted" data-rise>Courses and certificates from my learning journey.</p>
+        <div className="mgn-cert-grid" data-ink>
+          {certifications.map((cert, i) => (
+            <article className="mgn-cert-card" data-rise key={i}>
+              <div className="mgn-cert-title">{cert.title}</div>
+              <div className="mgn-cert-meta">{[cert.issuer, cert.issued && `Issued ${cert.issued}`, cert.expires && `Expires ${cert.expires}`].filter(Boolean).join(" · ")}</div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
 function Skills({ info, tools, toolNote, intro, skills, books, booksNote }: {
   info: SheetInfo; tools: MgnTool[]; toolNote: string; intro: string; skills: string[]; books: { title: string; color: string }[]; booksNote: string
 }) {
@@ -1769,7 +1800,14 @@ function Skills({ info, tools, toolNote, intro, skills, books, booksNote }: {
                   onBlur={() => setOn(-1)}
                   onClick={() => setOn(i)}
                 >
-                  {t.mark === "figma" ? <FigmaMark /> : t.mark.startsWith("brand:") ? (
+                  {t.mark === "figma" ? <FigmaMark /> : t.mark === "brand:java-cup" ? (
+                    <img
+                      className="mgn-tool-logo mgn-tool-logo-java"
+                      src="java-cup.svg"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  ) : t.mark.startsWith("brand:") ? (
                     <img
                       className="mgn-tool-logo"
                       src={`https://cdn.simpleicons.org/${t.mark.slice(6)}/${t.fg.replace("#", "")}`}
@@ -2140,6 +2178,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     bio = DEFAULTS.bio,
     educationIntro = DEFAULTS.educationIntro,
     education = DEFAULTS.education,
+    certifications = DEFAULTS.certifications,
     cvNote = DEFAULTS.cvNote,
     languages = DEFAULTS.languages,
     tools = DEFAULTS.tools,
@@ -2178,6 +2217,9 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
   }
   for (const s of sections) {
     if (s === "cases") projects.forEach((p, i) => push("cases", "case-" + i, p.name.toLowerCase(), p.tone || (i % 2 === 0 ? "night" : "paper"), i))
+    else if (s === "certifications") {
+      if (certifications.length) push(s, s, SECTION_LABEL[s], "paper")
+    }
     else if (s === "projects") {
       if (projects.length) push(s, s, SECTION_LABEL[s], "night")
     } else if (s === "facts") {
@@ -2432,6 +2474,8 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
             return <Hello key={info.id} info={info} portrait={portrait} traits={traits} greeting={greeting} bio={bio} name={name} />
           case "education":
             return <Education key={info.id} info={info} intro={educationIntro} education={education} cvUrl={cvUrl} cvNote={cvNote} languages={languages} />
+          case "certifications":
+            return <Certifications key={info.id} info={info} certifications={certifications} />
           case "skills":
             return <Skills key={info.id} info={info} tools={tools} toolNote={toolNote} intro={skillsIntro} skills={skills} books={books} booksNote={booksNote} />
           case "projects":
