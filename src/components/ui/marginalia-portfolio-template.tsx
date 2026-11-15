@@ -941,15 +941,16 @@ const CSS = `
 .mgn-thanks-title{font-size:clamp(58px,7.8cqi,140px);margin:clamp(18px,2.4cqi,34px) 0 0;color:var(--fg)}
 .mgn-touch{margin-top:clamp(18px,2.2cqi,30px);display:grid;gap:6px;font-size:clamp(13px,1.08cqi,16px)}
 .mgn-touch b{font-weight:600}
-.mgn-email{position:relative;justify-self:start;font-weight:400;font-size:clamp(14px,1.25cqi,18px);text-align:left;color:var(--fg)}
-.mgn-email .mgn-draw{stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.6,0,.2,1)}
-.mgn-email:hover .mgn-draw,.mgn-email:focus-visible .mgn-draw{stroke-dashoffset:0}
+.mgn-email{position:relative;justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border:1px solid color-mix(in oklab,var(--mgn-pen) 62%,var(--fg));border-radius:999px;background:color-mix(in oklab,var(--mgn-paper) 92%,var(--mgn-pen));font-weight:500;font-size:clamp(14px,1.15cqi,17px);text-align:left;color:var(--fg);overflow-wrap:anywhere;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
+.mgn-email .mgn-mark{display:none}
+.mgn-email:hover{transform:translateY(-2px);background:var(--mgn-pen);color:#fff;box-shadow:0 5px 16px #7d84ef33}
+.mgn-email:focus-visible,.mgn-links a:focus-visible{outline:3px solid var(--mgn-pen);outline-offset:3px}
 .mgn-copied{position:absolute;left:100%;top:-.9em;margin-left:10px;font-family:var(--mgn-hand);font-size:20px;color:var(--mgn-pen);white-space:nowrap;opacity:0;transform:translateY(6px) rotate(-6deg);transition:opacity .3s,transform .3s}
 .mgn-copied[data-on=true]{opacity:1;transform:translateY(0) rotate(-6deg)}
-.mgn-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:clamp(18px,2.4cqi,32px)}
-.mgn-links a{position:relative;font-family:var(--mgn-hand);font-size:clamp(20px,2cqi,28px);color:var(--mgn-pen)}
-.mgn-links a .mgn-draw{stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.6,0,.2,1)}
-.mgn-links a:hover .mgn-draw,.mgn-links a:focus-visible .mgn-draw{stroke-dashoffset:0}
+.mgn-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(18px,2.4cqi,32px)}
+.mgn-links a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid color-mix(in oklab,var(--mgn-pen) 62%,var(--fg));border-radius:999px;background:color-mix(in oklab,var(--mgn-paper) 92%,var(--mgn-pen));font-family:var(--mgn-body);font-size:clamp(14px,1.05cqi,16px);font-weight:500;color:var(--fg);text-decoration:none;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
+.mgn-links a .mgn-mark{display:none}
+.mgn-links a:hover{transform:translateY(-2px);background:var(--mgn-pen);color:#fff;box-shadow:0 5px 16px #7d84ef33}
 .mgn-letter{font-size:clamp(21px,2.05cqi,30px);line-height:1.22;max-width:21em;justify-self:end}
 .mgn-letter p{margin:0 0 .8em}
 .mgn-signature{position:relative;display:inline-block;font-size:1.5em;margin-top:.2em;transform:rotate(-4deg)}
