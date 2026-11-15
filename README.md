@@ -90,9 +90,6 @@ npm run dev
 
 To create a production build, run `npm run build`. I keep my portfolio content—projects, education, skills, links, and colors—in [`src/portfolio.tsx`](src/portfolio.tsx).
 
-## Credits
-
-The portfolio uses the Marginalia Portfolio component by Kedhareswer Naidu under its MIT license. I adapted it with my profile, project details, links, and visual adjustments. The Java mark is bundled locally; other brand icons use Simple Icons.
 
 <div align="center">
 
