@@ -21,7 +21,7 @@ export const portfolio: MarginaliaPortfolioTemplateProps = {
   cvNote: "CV",
   languages: [],
   tools: [
-    { name: "Java", mark: "brand:java", bg: "#e76f00", fg: "#ffffff", note: "Learning core Java and algorithms" },
+    { name: "Java", mark: "brand:openjdk", bg: "#e76f00", fg: "#ffffff", note: "Learning core Java and algorithms" },
     { name: "C++", mark: "brand:cplusplus", bg: "#00599c", fg: "#ffffff", note: "Embedded systems and coursework" },
     { name: "JavaScript", mark: "brand:javascript", bg: "#f0db4f", fg: "#242424", note: "Web apps and interactive projects" },
     { name: "Firebase", mark: "brand:firebase", bg: "#ffca28", fg: "#242424", note: "Authentication, Firestore and sync" },
