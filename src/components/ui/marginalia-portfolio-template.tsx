@@ -980,6 +980,7 @@ const CSS = `
 .mgn-contact-submit:disabled{cursor:wait;opacity:.65}
 .mgn-contact-submit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
 .mgn-contact-privacy{font-size:12px;line-height:1.5;color:var(--muted);max-width:42ch}
+.mgn-contact-privacy a{text-decoration:underline;text-underline-offset:2px;color:var(--mgn-ink)}
 .mgn-contact-status{grid-column:1/-1;min-height:1.5em;font-size:14px;color:var(--mgn-ink)}
 .mgn-contact-status[data-state=error]{color:#a33131}
 .mgn-contact-status[data-state=success]{color:#28654d}
@@ -994,10 +995,10 @@ const CSS = `
   .mgn-letter{justify-self:start}
   .mgn-hello-copy .mgn-p{text-align:left;hyphens:manual}
   .mgn-sig{right:2%}
-  .mgn-deal{height:auto}
-  .mgn-deal-stage{position:relative;top:auto;height:auto;min-height:0;overflow:visible;padding-top:80px}
-  .mgn-row{flex:1;display:flex;justify-content:flex-start;align-items:center;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:8px;scrollbar-width:thin;scrollbar-color:var(--mgn-pen) transparent;margin-top:30px;padding:26px 8px 16px}
-  .mgn-card{width:min(30cqi,190px);scroll-snap-align:center;scroll-snap-stop:always}
+  .mgn-deal{height:calc(max(var(--mgn-h),860px) * 2.3)}
+  .mgn-deal-stage{position:sticky;top:0;height:max(var(--mgn-h),860px);min-height:0;overflow:hidden;padding:clamp(66px,8cqi,80px) clamp(18px,5.2cqi,40px) 28px}
+  .mgn-row{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-content:center;gap:10px;min-height:0;margin-top:12px;padding:14px 0}
+  .mgn-card{width:min(34cqi,130px)}
   .mgn-deal-head,.mgn-facts-head{flex-direction:column;align-items:flex-start}
   .mgn-facts-head .mgn-hd{order:-1}
   .mgn-deal-note{text-align:left}
@@ -1024,9 +1025,10 @@ const CSS = `
   .mgn-cover-meta>:last-child{grid-column:2;grid-row:1;justify-self:end;min-width:0;max-width:100%;text-align:right;overflow-wrap:anywhere}
   .mgn-skill-list{columns:1}
   .mgn-index ol{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
-  .mgn-card{width:min(76cqi,210px)}
-  .mgn-row{gap:14px;margin-top:24px;padding:24px 8px 14px}
-  .mgn-deal-stage{padding:74px 16px 44px}
+  .mgn-deal{height:calc(max(var(--mgn-h),840px) * 2.3)}
+  .mgn-card{width:min(34cqi,128px)}
+  .mgn-row{gap:10px 8px;margin-top:0;padding:10px 0}
+  .mgn-deal-stage{height:max(var(--mgn-h),840px);min-height:0;padding:68px 16px 26px}
   .mgn-deal-head{gap:12px}
   .mgn-deal-head .mgn-hd{font-size:clamp(48px,13cqi,72px)}
   .mgn-deal-note{max-width:20em;font-size:20px}
@@ -2337,7 +2339,7 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
               {sending ? "Sending…" : "Send message"}
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg>
             </button>
-            <span className="mgn-contact-privacy">Your details are sent through FormSubmit to Chetan by email.</span>
+            <span className="mgn-contact-privacy">Your message is emailed to me through <a href="https://formsubmit.co/privacy" target="_blank" rel="noreferrer">FormSubmit</a>; it isn’t shown publicly. I use your details to reply. Please don’t include passwords or login credentials.</span>
           </div>
           <p className="mgn-contact-status" data-state={state} role="status" aria-live="polite">{status}</p>
         </form>
@@ -2646,9 +2648,9 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
         )
       })
 
-      // Keep the pinned card-deal animation on wide screens. Compact layouts
-      // use a normal two-column grid so every project stays visible and scrollable.
-      dealMm.add("(min-width: 861px)", () => q(".mgn-deal").forEach((sec) => {
+      // On every screen size, deal the project cards out from one central pile.
+      // Compact layouts land in a two-column grid; wide layouts land in a row.
+      dealMm.add("(min-width: 1px)", () => q(".mgn-deal").forEach((sec) => {
         const cards = Array.from(sec.querySelectorAll(".mgn-card")) as HTMLElement[]
         if (!cards.length) return
         const n = cards.length
