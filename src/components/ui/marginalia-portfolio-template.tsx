@@ -1015,6 +1015,9 @@ const CSS = `
   .mgn-bar-name{display:none}
   .mgn-bar-right{min-width:0;gap:8px}
   .mgn-bar-sec{min-width:0;max-width:10ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mgn-cover-in{max-width:100%}
+  .mgn-title{font-size:clamp(54px,19cqi,128px)}
+  .mgn-sig{right:0;top:-.8em;max-width:min(68cqi,calc(100vw - 36px));font-size:clamp(16px,5cqi,24px);line-height:.95;text-align:right;white-space:normal}
   .mgn-skill-list{columns:1}
   .mgn-index ol{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
   .mgn-card{width:min(100%,150px)}
