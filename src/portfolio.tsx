@@ -7,8 +7,8 @@ export const portfolio: MarginaliaPortfolioTemplateProps = {
   role: "Computer Science Student · Developer",
   year: "2026",
   location: "Bengaluru, India",
-  title: "Chetan’s Portfolio",
-  docLabel: "Selected Work",
+  title: "Chetan",
+  docLabel: "Chetan’s Portfolio",
   portrait: "", // Intentionally omitted at Chetan's request.
   traits: [],
   greeting: "Hello.",
@@ -117,7 +117,7 @@ export const portfolio: MarginaliaPortfolioTemplateProps = {
   email: "chetanvenugopala1@gmail.com",
   links: [
     { label: "GitHub", href: "https://github.com/chetanvhsk-wq" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/chetanvenugopala" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/chetanvenugopala/" },
     { label: "Reddit", href: "https://www.reddit.com/u/Candid_Criticism_207/" },
   ],
   letter: "Thanks for taking a look at my work.\n\nI’m learning, building and exploring new ideas in software, AI and connected technology. I’m always glad to connect with people working on useful products.",
