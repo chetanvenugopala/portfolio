@@ -2171,14 +2171,15 @@ function Contact({ info, email, name, year, docLabel, onTop }: {
       _honey: String(values.get("_honey") || ""),
     }
     try {
-      const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(email), {
+      // FormSubmit expects the recipient address as a literal path segment.
+      const response = await fetch("https://formsubmit.co/ajax/" + email, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok || !(result.success === true || String(result.success).toLowerCase() === "true")) {
-        throw new Error("The message could not be sent. Please try again or email me directly.")
+        throw new Error(typeof result.message === "string" ? result.message : "The message could not be sent. Please try again or email me directly.")
       }
       form.reset()
       setPlatform("")
