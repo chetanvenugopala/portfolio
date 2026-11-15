@@ -114,7 +114,7 @@ export const portfolio: MarginaliaPortfolioTemplateProps = {
     { doodle: "heart", text: "Interested in AI and data-driven products" },
   ],
   thanks: "Thank you",
-  email: "chetanvenugopala1@gmail.com",
+  email: "chetanvenugopala5@gmail.com",
   links: [
     { label: "GitHub", href: "https://github.com/chetanvhsk-wq" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/chetanvenugopala/" },
