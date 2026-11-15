@@ -4,6 +4,8 @@ A personal portfolio website based on the Marginalia Portfolio template. It incl
 
 The layout adapts to phone, tablet, and desktop widths. On compact screens, the project cards use a normal two-column layout so the page remains easy to scroll.
 
+The contact form sends submissions through FormSubmit to the email address in `src/portfolio.tsx`. The first submission triggers a one-time email confirmation; confirm it to receive future inquiries.
+
 ## Run locally
 
 1. Install Node.js 18 or newer.
