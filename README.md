@@ -1,6 +1,6 @@
-# Chetan Venugopala — Portfolio
+# Chetan’s Portfolio
 
-A personal portfolio website based on the Marginalia Portfolio template. Profile and project information is adapted from the public GitHub profile README and the linked project READMEs. The portrait has been omitted.
+A personal portfolio website based on the Marginalia Portfolio template. It includes details from Chetan’s resume and public GitHub and LinkedIn profiles. The portrait is omitted; the Java coffee cup SVG is bundled locally so it does not depend on an external image host.
 
 ## Run locally
 
@@ -9,6 +9,6 @@ A personal portfolio website based on the Marginalia Portfolio template. Profile
 3. Run `npm run dev` and open the local URL printed by Vite.
 4. Run `npm run build` to generate the production site in `dist/`.
 
-Edit `src/portfolio.tsx` to update profile details, projects, contact links, colors, or sections. Project cards link to their GitHub repositories.
+Edit `src/portfolio.tsx` to update profile details, education, certifications, skills, projects, contact links, colors, and sections. Project cards link to their GitHub repositories.
 
-The portfolio uses the React + TypeScript component authored by Kedhareswer Naidu, which the supplied template README identifies as MIT licensed. Simple Icons brand marks, Google Fonts and Unsplash images load remotely.
+The portfolio uses the React + TypeScript component authored by Kedhareswer Naidu, which the supplied template README identifies as MIT licensed. Brand icons use the Simple Icons CDN except for the bundled Java mark. Unsplash images load remotely.
