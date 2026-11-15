@@ -730,8 +730,9 @@ const CSS = `
 .mgn-sheet[data-tone=night]{--fg:#ecebe7;--muted:color-mix(in oklab,#ecebe7 62%,var(--mgn-night));--rule:color-mix(in oklab,#ecebe7 16%,var(--mgn-night));isolation:isolate}
 .mgn-sheet>*{width:100%}
 .mgn-sheet-bg{position:absolute;inset:0;z-index:-1;background:var(--mgn-night);pointer-events:none}
-.mgn-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:radial-gradient(color-mix(in oklab,var(--mgn-ink) 9%,transparent) .6px,transparent .7px);background-size:5px 5px}
-.mgn-sheet[data-tone=night] .mgn-grain{mix-blend-mode:screen;background-image:radial-gradient(rgba(255,255,255,.05) .6px,transparent .7px)}
+.mgn-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.42;background-image:radial-gradient(rgba(36,36,38,.08) .55px,transparent .7px);background-size:6px 6px}
+.mgn-sheet[data-tone=night] .mgn-grain{background-image:radial-gradient(rgba(255,255,255,.055) .55px,transparent .7px)}
+.mgn-root[data-performance="lite"] .mgn-grain{display:none}
 
 .mgn-mk{position:relative;display:inline-block;white-space:normal}
 .mgn-mark{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke:var(--mgn-pen);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -744,7 +745,7 @@ const CSS = `
 .mgn-split{display:inline}
 .mgn-w{display:inline-block;white-space:nowrap}
 .mgn-c{display:inline-block;overflow:hidden;padding:.06em .01em .12em;margin:-.06em -.01em -.12em}
-.mgn-ci{display:inline-block;will-change:transform}
+.mgn-ci{display:inline-block}
 
 .mgn-hd{position:relative;display:inline-block}
 .mgn-uline{display:block;width:min(70%,320px);height:auto;aspect-ratio:300/26;margin-top:.1em}
@@ -775,7 +776,7 @@ const CSS = `
 .mgn-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:3}
 .mgn-cover-in{position:relative;display:flex;flex-direction:column;align-items:center}
 .mgn-title{display:flex;white-space:nowrap;font-size:clamp(78px,21.5cqi,370px);color:var(--fg);margin:0;position:relative;z-index:1}
-.mgn-l{position:relative;display:inline-block;will-change:transform}
+.mgn-l{position:relative;display:inline-block}
 .mgn-lc{display:inline-block;overflow:hidden;padding:.08em .015em .16em;margin:-.08em -.015em -.16em}
 .mgn-li{display:inline-block}
 .mgn-orbit{position:absolute;left:50%;top:52%;width:0;height:0;pointer-events:none}
@@ -862,7 +863,7 @@ const CSS = `
 .mgn-deal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .mgn-deal-note{position:relative;font-size:clamp(20px,2.1cqi,30px);max-width:12em;text-align:right;transform:rotate(-3deg);margin-top:.6em}
 .mgn-row{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(14px,2.4cqi,40px);flex-wrap:nowrap;min-height:0}
-.mgn-card{position:relative;flex:none;width:clamp(78px,14.2cqi,210px);display:flex;flex-direction:column;align-items:center;will-change:transform}
+.mgn-card{position:relative;flex:none;width:clamp(78px,14.2cqi,210px);display:flex;flex-direction:column;align-items:center}
 .mgn-card>button{display:block;width:100%;border-radius:16%/7.4%;transition:transform .45s cubic-bezier(.2,.9,.2,1.2)}
 .mgn-card>button:hover,.mgn-card>button:focus-visible{transform:translateY(-12px) scale(1.04)}
 .mgn-card-label{margin-top:clamp(12px,1.4cqi,20px);font-size:clamp(17px,1.9cqi,27px);white-space:nowrap}
@@ -1067,6 +1068,7 @@ const CSS = `
   .mgn-index,.mgn-index[data-open=true]{transition:none}
   .mgn-portrait-img img,.mgn-tool,.mgn-card>button,.mgn-qr{transition:none}
 }
+@media (hover:none){.mgn-card>button:hover{transform:none}}
 `
 
 /* ------------------------------------------------------------- primitives */
@@ -1077,6 +1079,15 @@ const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.use
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+function isLowPowerDevice(): boolean {
+  if (typeof navigator === "undefined") return false
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
+  const cores = nav.hardwareConcurrency || 8
+  const memory = nav.deviceMemory || 8
+  const connection = nav.connection
+  return Boolean(connection?.saveData || connection?.effectiveType === "slow-2g" || connection?.effectiveType === "2g" || cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4))
 }
 
 function photo(url: string, w: number): string {
@@ -1590,10 +1601,10 @@ function Cover({ info, title, name, role, year, location, docLabel, inkTrail }: 
   React.useEffect(() => {
     const cv = canvasRef.current
     const host = cv && cv.parentElement
-    if (!inkTrail || !cv || !host || reducedMotion()) return
+    if (!inkTrail || !cv || !host || reducedMotion() || isLowPowerDevice() || window.matchMedia("(pointer: coarse)").matches) return
     const ctx = cv.getContext("2d")
     if (!ctx) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const resize = () => {
       cv.width = Math.round(host.clientWidth * dpr)
       cv.height = Math.round(host.clientHeight * dpr)
@@ -2479,6 +2490,19 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
   const rootRef = React.useRef(null as HTMLDivElement | null)
   const secRef = React.useRef(null as HTMLSpanElement | null)
 
+  React.useEffect(() => {
+    let fontLink = document.querySelector("link[data-mgn-fonts]") as HTMLLinkElement | null
+    if (!fontLink && fontHref) {
+      fontLink = document.createElement("link")
+      fontLink.rel = "stylesheet"
+      fontLink.dataset.mgnFonts = ""
+      document.head.appendChild(fontLink)
+    }
+    if (!fontLink) return
+    fontLink.disabled = !fontHref
+    if (fontHref && fontLink.href !== new URL(fontHref, document.baseURI).href) fontLink.href = fontHref
+  }, [fontHref])
+
   // every sheet in order, with its tone; a night sheet only grows out of a card when it follows paper
   const sheets = [] as { info: SheetInfo; kind: MgnSection; i: number }[]
   let prev = ""
@@ -2532,6 +2556,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     const dealMm = gsap.matchMedia()
     mm.add({ motion: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (c) => {
       const motion = !!(c.conditions && c.conditions.motion)
+      const lite = isLowPowerDevice()
 
       // where you are, and how far
       q("[data-sec]").forEach((el) =>
@@ -2550,6 +2575,26 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
         el.textContent = formatCount(parseFloat(el.dataset.value || "0"), parseInt(el.dataset.decimals || "0", 10))
       })
       if (!motion) return
+
+      // Keep the signature project deal on slower devices while skipping
+      // decorative scroll effects that would compete with scrolling.
+      if (lite) {
+        dealMm.add("(min-width: 1px)", () => q(".mgn-deal").forEach((sec) => {
+          const cards = Array.from(sec.querySelectorAll(".mgn-card")) as HTMLElement[]
+          if (!cards.length) return
+          const n = cards.length
+          const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.35, invalidateOnRefresh: true } })
+          cards.forEach((el, i) => {
+            const o = pileOffset(i, n)
+            tl.fromTo(el,
+              { x: () => sec.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2) + o.x, y: () => sec.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2) + o.y, rotation: o.r, scale: 0.96 },
+              { x: 0, y: 0, rotation: 0, scale: 1, duration: 1, ease: "none" },
+              (n - 1 - i) * 0.12,
+            )
+          })
+        }))
+        return
+      }
 
       // the cover: letters rise, the name writes itself, the pen marks follow
       const cover = root.querySelector(".mgn-cover")
@@ -2659,7 +2704,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
         )
       })
 
-      // On every screen size, deal the project cards out from one central pile.
+      // On capable devices, deal the project cards out from one central pile.
       // Compact layouts land in a two-column grid; wide layouts land in a row.
       dealMm.add("(min-width: 1px)", () => q(".mgn-deal").forEach((sec) => {
         const cards = Array.from(sec.querySelectorAll(".mgn-card")) as HTMLElement[]
@@ -2708,9 +2753,11 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     }
     const ro = new ResizeObserver(refresh)
     ro.observe(root)
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh)
+    let active = true
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (active) refresh() })
     window.addEventListener("load", refresh)
     return () => {
+      active = false
       window.clearTimeout(t)
       ro.disconnect()
       window.removeEventListener("load", refresh)
@@ -2734,8 +2781,7 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
   let caseN = 0
 
   return (
-    <div ref={rootRef} className={"mgn-root" + (className ? " " + className : "")} style={style}>
-      {fontHref && <link rel="stylesheet" href={fontHref} />}
+    <div ref={rootRef} data-performance={isLowPowerDevice() ? "lite" : "full"} className={"mgn-root" + (className ? " " + className : "")} style={style}>
       <style>{CSS}</style>
       <Chrome year={year} docLabel={docLabel} name={name} items={items} secRef={secRef} onJump={jump} />
       {sheets.map(({ info, kind, i }) => {
