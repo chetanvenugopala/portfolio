@@ -2166,8 +2166,10 @@ function contactNameIssue(value: string): string {
   const distinctLetters = new Set(letters.map((letter) => letter.toLocaleLowerCase()))
   const normalized = name.toLocaleLowerCase().replace(/[^\p{L}]/gu, "")
   const placeholders = new Set(["abc", "asdf", "guest", "name", "none", "null", "qwerty", "test", "testing", "xxx"])
-  if (letters.length < 2 || distinctLetters.size < 2 || name.length > 100 || placeholders.has(normalized) || !/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*[\p{L}\p{M}]$/u.test(name)) {
-    return "Enter a real name with at least two different letters. Spaces, apostrophes, dots, and hyphens are okay."
+  const knownShortNames = new Set(["ae", "al", "an", "bo", "de", "do", "ed", "el", "em", "io", "jo", "li", "mo", "ng", "ra", "ty", "yu"])
+  const tooShort = letters.length < 3 && !knownShortNames.has(normalized)
+  if (tooShort || distinctLetters.size < 2 || name.length > 100 || placeholders.has(normalized) || !/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*[\p{L}\p{M}]$/u.test(name)) {
+    return "Enter your name using at least three letters. Some common short names are accepted."
   }
   if (hasContactProfanity(name)) return "Please remove profanity from the name."
   return ""
