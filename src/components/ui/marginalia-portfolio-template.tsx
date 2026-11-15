@@ -934,6 +934,8 @@ const CSS = `
 
 /* thanks */
 .mgn-thanks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6cqi,110px);align-items:center;max-width:1500px;margin:0 auto;min-height:calc(var(--mgn-h) - 220px)}
+.mgn-thanks-sheet{justify-content:flex-start;padding-top:clamp(112px,12cqi,176px);padding-bottom:clamp(40px,5cqi,80px)}
+.mgn-thanks-sheet .mgn-thanks{min-height:0}
 .mgn-avatar{position:relative;width:clamp(96px,10cqi,150px);aspect-ratio:1}
 .mgn-avatar img{width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%;filter:grayscale(1)}
 .mgn-thanks-title{font-size:clamp(58px,7.8cqi,140px);margin:clamp(18px,2.4cqi,34px) 0 0;color:var(--fg)}
@@ -2082,7 +2084,7 @@ function Thanks({ info, thanks, portrait, name, email, links, letter, signature,
   }
   const paras = letter.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean)
   return (
-    <Sheet info={info}>
+    <Sheet info={info} className="mgn-thanks-sheet">
       <div className="mgn-thanks">
         <div>
           {portrait && (
