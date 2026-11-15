@@ -122,6 +122,6 @@ export const portfolio: MarginaliaPortfolioTemplateProps = {
   ],
   letter: "Thanks for taking a look at my work.\n\nI’m learning, building and exploring new ideas in software, AI and connected technology. I’m always glad to connect with people working on useful products.",
   signature: "Chetan",
-  sections: ["cover", "hello", "education", "certifications", "skills", "projects", "cases", "facts", "thanks"],
+  sections: ["cover", "hello", "education", "certifications", "skills", "projects", "cases", "facts", "thanks", "contact"],
   colors: { paper: "#ecebe7", night: "#2b2b2e", ink: "#242426", pen: "#7d84ef" },
 }
