@@ -727,6 +727,12 @@ const CSS = `
 .mgn-root :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .mgn-root :where(a){color:inherit;text-decoration:none}
 .mgn-root :focus-visible{outline:2px dashed var(--mgn-pen);outline-offset:4px;border-radius:6px}
+@media (hover:none) and (pointer:coarse){
+  .mgn-root :where(button,a){-webkit-tap-highlight-color:transparent;transition-duration:.14s}
+  .mgn-root :where(button,a):active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightness(.94)}
+  .mgn-root .mgn-tool:active{transform:scale(.92) rotate(-3deg)}
+  .mgn-root .mgn-card>button:active{transform:scale(.985)}
+}
 
 .mgn-display{font-family:var(--mgn-display);font-weight:400;line-height:.92;letter-spacing:-.012em}
 .mgn-hand{font-family:var(--mgn-hand);color:var(--mgn-pen);font-weight:500;line-height:1.02}
@@ -2537,6 +2543,20 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
   const fontHref = fonts.href === undefined ? DEFAULT_FONT : fonts.href
   const rootRef = React.useRef(null as HTMLDivElement | null)
   const secRef = React.useRef(null as HTMLSpanElement | null)
+
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const onTouchPress = (event: PointerEvent) => {
+      if (event.pointerType !== "touch" || reducedMotion()) return
+      const target = event.target instanceof Element ? event.target.closest("button, a, [role='button']") : null
+      if (!target || !root.contains(target)) return
+      const haptics = navigator as Navigator & { vibrate?: (pattern: number | number[]) => boolean }
+      haptics.vibrate?.(8)
+    }
+    root.addEventListener("pointerdown", onTouchPress, { passive: true })
+    return () => root.removeEventListener("pointerdown", onTouchPress)
+  }, [])
 
   React.useEffect(() => {
     let fontLink = document.querySelector("link[data-mgn-fonts]") as HTMLLinkElement | null
