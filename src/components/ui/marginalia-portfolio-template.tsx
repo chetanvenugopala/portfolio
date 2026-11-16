@@ -937,11 +937,12 @@ const CSS = `
 
 /* facts */
 .mgn-facts{max-width:1400px;margin:0 auto}
-.mgn-facts-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.mgn-facts-note{font-size:clamp(21px,2.2cqi,32px);max-width:10em;transform:rotate(-4deg);margin-bottom:1.2em}
-.mgn-facts-arrow{position:relative;width:70px;height:50px;margin:6px 0 0 40%}
-.mgn-facts-arrow svg{display:block;width:70px;height:50px}
-.mgn-facts-arrow-emoji{position:absolute;left:52px;top:34px;font-family:system-ui,sans-serif;font-size:15px;line-height:1}
+.mgn-facts-head{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:12px}
+.mgn-facts-head .mgn-hd{order:-1}
+.mgn-facts-note{font-size:clamp(20px,2cqi,28px);max-width:14em;transform:rotate(-2deg);margin:4px 0 0 8px}
+.mgn-facts-arrow{position:relative;width:56px;height:40px;margin:3px 0 0 24%}
+.mgn-facts-arrow svg{display:block;width:56px;height:40px}
+.mgn-facts-arrow-emoji{position:absolute;left:42px;top:27px;font-family:system-ui,sans-serif;font-size:13px;line-height:1}
 .mgn-fact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(30px,5cqi,80px) clamp(20px,4cqi,64px);margin-top:clamp(40px,5cqi,80px)}
 .mgn-fact{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left}
 .mgn-fact:nth-child(3n+2){transform:translateY(clamp(20px,3cqi,50px))}
