@@ -1037,10 +1037,10 @@ const CSS = `
   .mgn-cover-in{max-width:100%}
   .mgn-title{font-size:clamp(54px,19cqi,128px)}
   .mgn-sig{right:clamp(8px,2cqi,18px);top:-.8em;max-width:min(68cqi,calc(100vw - 36px));font-size:clamp(16px,5cqi,24px);line-height:.95;text-align:right;white-space:normal;overflow-wrap:anywhere}
-  .mgn-cover-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40cqi);align-items:end;gap:8px}
+  .mgn-cover-meta{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:8px}
   .mgn-cover-meta>:first-child{grid-column:1;grid-row:1;min-width:0}
   .mgn-cover-meta>.mgn-hint{grid-column:1/-1;grid-row:2;justify-self:center}
-  .mgn-cover-meta>:last-child{grid-column:2;grid-row:1;justify-self:end;min-width:0;max-width:100%;text-align:right;overflow-wrap:anywhere}
+  .mgn-cover-meta>:last-child{display:none}
   .mgn-skill-list{columns:1}
   .mgn-index ol{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
   .mgn-deal{height:calc(max(var(--mgn-h),840px) * 2.3)}
