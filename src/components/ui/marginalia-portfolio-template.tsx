@@ -794,11 +794,13 @@ const CSS = `
 .mgn-star{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
 .mgn-star svg{position:absolute;left:-14px;top:-14px;width:28px;height:28px;overflow:visible}
 .mgn-star path{fill:var(--mgn-pen);stroke:none}
-.mgn-sig{position:absolute;right:-1%;top:-.55em;transform:rotate(-7deg);font-size:clamp(30px,4.4cqi,72px);white-space:nowrap;cursor:default;z-index:2}
+.mgn-sig{position:absolute;right:clamp(8px,1.8cqi,22px);top:-.55em;transform:rotate(-7deg);font-size:clamp(30px,4.4cqi,72px);white-space:nowrap;cursor:default;z-index:2}
 .mgn-sig-arrow{position:absolute;right:calc(100% - .55em);top:.5em;width:2.3em;height:auto;aspect-ratio:150/110;stroke-width:2.1}
 .mgn-pill-wrap{position:relative;margin-top:clamp(8px,1.2cqi,18px);align-self:flex-end;margin-right:6%}
 .mgn-pill{position:relative;display:inline-block;padding:.32em .65em .36em;border:0;border-radius:0;font-size:clamp(12px,1.35cqi,19px);font-weight:400;letter-spacing:.02em;color:var(--fg)}
 .mgn-cover-meta{position:absolute;left:clamp(18px,5.2cqi,92px);right:clamp(18px,5.2cqi,92px);bottom:clamp(20px,3cqi,40px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.mgn-cover-meta>*{min-width:0}
+.mgn-cover-meta>:last-child{max-width:34%;text-align:right;overflow-wrap:anywhere}
 .mgn-hint{display:flex;align-items:center;gap:6px;font-family:var(--mgn-hand);font-size:22px;letter-spacing:0;color:var(--mgn-pen)}
 .mgn-hint svg{width:22px;height:40px;animation:mgn-bob 2.2s ease-in-out infinite}
 @keyframes mgn-bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}
@@ -1000,7 +1002,7 @@ const CSS = `
 .mgn-contact-honey{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .mgn-contact-sheet>.mgn-foot{padding-top:20px;margin-top:20px}
 
-@container (max-width:860px){
+@container (max-width:1024px){
   .mgn-two,.mgn-edu,.mgn-skills-top,.mgn-skills-low,.mgn-case,.mgn-thanks{grid-template-columns:minmax(0,1fr)}
   .mgn-cert-grid{grid-template-columns:minmax(0,1fr)}
   .mgn-case-wrap[data-flip=true] .mgn-case-copy{order:0}
@@ -1025,7 +1027,7 @@ const CSS = `
   .mgn-fact:nth-child(n){transform:none}
   .mgn-fact:nth-child(even){transform:translateY(26px)}
 }
-@container (max-width:680px){
+@container (max-width:980px){
   .mgn-bar{grid-template-columns:1fr auto;gap:8px;padding:14px 16px 12px;font-size:11px}
   .mgn-bar>:first-child{display:none}
   .mgn-bar>:nth-child(2){justify-self:start;white-space:nowrap}
@@ -1034,7 +1036,7 @@ const CSS = `
   .mgn-bar-sec{min-width:0;max-width:10ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mgn-cover-in{max-width:100%}
   .mgn-title{font-size:clamp(54px,19cqi,128px)}
-  .mgn-sig{right:0;top:-.8em;max-width:min(68cqi,calc(100vw - 36px));font-size:clamp(16px,5cqi,24px);line-height:.95;text-align:right;white-space:normal}
+  .mgn-sig{right:clamp(8px,2cqi,18px);top:-.8em;max-width:min(68cqi,calc(100vw - 36px));font-size:clamp(16px,5cqi,24px);line-height:.95;text-align:right;white-space:normal;overflow-wrap:anywhere}
   .mgn-cover-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40cqi);align-items:end;gap:8px}
   .mgn-cover-meta>:first-child{grid-column:1;grid-row:1;min-width:0}
   .mgn-cover-meta>.mgn-hint{grid-column:1/-1;grid-row:2;justify-self:center}
@@ -1615,7 +1617,7 @@ function Cover({ info, title, name, role, year, location, docLabel, inkTrail }: 
     if (!inkTrail || !cv || !host || reducedMotion() || isLowPowerDevice() || window.matchMedia("(pointer: coarse)").matches) return
     const ctx = cv.getContext("2d")
     if (!ctx) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const dpr = Math.min(window.devicePixelRatio || 1, isLowPowerDevice() ? 1 : 1.5)
     const resize = () => {
       cv.width = Math.round(host.clientWidth * dpr)
       cv.height = Math.round(host.clientHeight * dpr)
@@ -1649,16 +1651,38 @@ function Cover({ info, title, name, role, year, location, docLabel, inkTrail }: 
       }
       if (pts.length) raf = requestAnimationFrame(draw)
     }
-    const onMove = (e: PointerEvent) => {
+    let breakNext = false
+    const addPoint = (clientX: number, clientY: number) => {
       const r = host.getBoundingClientRect()
       const now = performance.now()
       const last = pts[pts.length - 1]
-      pts.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: now, gap: !last || now - last.t > 90 })
+      pts.push({ x: clientX - r.left, y: clientY - r.top, t: now, gap: breakNext || !last || now - last.t > 90 })
+      breakNext = false
       if (!raf) raf = requestAnimationFrame(draw)
     }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") addPoint(e.clientX, e.clientY)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) addPoint(e.touches[0].clientX, e.touches[0].clientY)
+      else breakNext = true
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 1) addPoint(e.touches[0].clientX, e.touches[0].clientY)
+      else breakNext = true
+    }
+    const onTouchEnd = () => { breakNext = true }
     host.addEventListener("pointermove", onMove)
+    host.addEventListener("touchstart", onTouchStart, { passive: true })
+    host.addEventListener("touchmove", onTouchMove, { passive: true })
+    host.addEventListener("touchend", onTouchEnd, { passive: true })
+    host.addEventListener("touchcancel", onTouchEnd, { passive: true })
     return () => {
       host.removeEventListener("pointermove", onMove)
+      host.removeEventListener("touchstart", onTouchStart)
+      host.removeEventListener("touchmove", onTouchMove)
+      host.removeEventListener("touchend", onTouchEnd)
+      host.removeEventListener("touchcancel", onTouchEnd)
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
