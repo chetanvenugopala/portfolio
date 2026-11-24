@@ -1,8 +1,8 @@
-import type { MarginaliaPortfolioTemplateProps } from "./components/ui/marginalia-portfolio-template"
+import type { PortfolioTemplateProps } from "./components/ui/portfolio-template"
 
 const unsplash = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=85`
 
-export const portfolio: MarginaliaPortfolioTemplateProps = {
+export const portfolio: PortfolioTemplateProps = {
   name: "Chetan Venugopala",
   role: "Computer Science Student · Developer",
   year: "2026",
