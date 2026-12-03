@@ -15,7 +15,7 @@ I’m curious about how technology can solve real problems. I use this portfolio
 
 <br /><br />
 
-[![GitHub](https://img.shields.io/badge/GitHub-My%20projects-242426?style=flat-square&logo=github&logoColor=white)](https://github.com/chetanvhsk-wq)
+[![GitHub](https://img.shields.io/badge/GitHub-My%20projects-242426?style=flat-square&logo=github&logoColor=white)](https://github.com/chetanvenugopala)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Let’s%20connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/chetanvenugopala/)
 [![Email](https://img.shields.io/badge/Email-Say%20hello-7d84ef?style=flat-square&logo=gmail&logoColor=white)](mailto:chetanvenugopala5@gmail.com)
 
@@ -37,10 +37,10 @@ I’m curious about how technology can solve real problems. I use this portfolio
 
 | Project | What I worked on | Repository |
 | --- | --- | --- |
-| Classmark | PWA, Android packaging, Firebase sync, timetable tools | [Open on GitHub](https://github.com/chetanvhsk-wq/classmark-attendance) |
-| PaceFuel | Backend development and Gemini AI features with a five-person team | [Open on GitHub](https://github.com/chetanvhsk-wq/pace-fuel-main) |
-| ClassVitals | Arduino, RFID, sensors, and classroom monitoring | [Open on GitHub](https://github.com/chetanvhsk-wq/ClassVitals) |
-| RailBook | Java OOP, Swing UI, seat selection, fare calculation, e-tickets | [Open on GitHub](https://github.com/chetanvhsk-wq/RailBook) |
+| Classmark | PWA, Android packaging, Firebase sync, timetable tools | [Open on GitHub](https://github.com/chetanvenugopala/classmark-attendance) |
+| PaceFuel | Backend development and Gemini AI features with a five-person team | [Open on GitHub](https://github.com/chetanvenugopala/pace-fuel-main) |
+| ClassVitals | Arduino, RFID, sensors, and classroom monitoring | [Open on GitHub](https://github.com/chetanvenugopala/ClassVitals) |
+| RailBook | Java OOP, Swing UI, seat selection, fare calculation, e-tickets | [Open on GitHub](https://github.com/chetanvenugopala/RailBook) |
 
 </details>
 
