@@ -37,10 +37,10 @@ I’m curious about how technology can solve real problems. I use this portfolio
 
 | Project | What I worked on | Repository |
 | --- | --- | --- |
-| Classmark | PWA, Android packaging, Firebase sync, timetable tools | [Open on GitHub](https://github.com/chetanvhsk-wq/classmark-attendance) |
-| PaceFuel | Backend development and Gemini AI features with a five-person team | [Open on GitHub](https://github.com/chetanvhsk-wq/pace-fuel-main) |
-| ClassVitals | Arduino, RFID, sensors, and classroom monitoring | [Open on GitHub](https://github.com/chetanvhsk-wq/ClassVitals) |
-| RailBook | Java OOP, Swing UI, seat selection, fare calculation, e-tickets | [Open on GitHub](https://github.com/chetanvhsk-wq/RailBook) |
+| Classmark | PWA, Android packaging, Firebase sync, timetable tools | [Open on GitHub](https://github.com/chetanvenugopala/classmark-attendance) |
+| PaceFuel | Backend development and Gemini AI features with a five-person team | [Open on GitHub](https://github.com/chetanvenugopala/pace-fuel-main) |
+| ClassVitals | Arduino, RFID, sensors, and classroom monitoring | [Open on GitHub](https://github.com/chetanvenugopala/ClassVitals) |
+| RailBook | Java OOP, Swing UI, seat selection, fare calculation, e-tickets | [Open on GitHub](https://github.com/chetanvenugopala/RailBook) |
 
 </details>
 
