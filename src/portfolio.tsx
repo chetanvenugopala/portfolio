@@ -64,7 +64,7 @@ export const portfolio: PortfolioTemplateProps = {
       screens: ["cover", "feed", "detail"],
       accent: "#3d7d73",
       tag: "personal project",
-      href: "https://github.com/chetanvhsk-wq/classmark-attendance",
+      href: "https://github.com/chetanvenugopala/classmark-attendance",
     },
     {
       name: "PaceFuel",
@@ -78,7 +78,7 @@ export const portfolio: PortfolioTemplateProps = {
       screens: ["stats", "cover", "detail"],
       accent: "#77bb8a",
       tag: "AI wellness",
-      href: "https://github.com/chetanvhsk-wq/pace-fuel-main",
+      href: "https://github.com/chetanvenugopala/pace-fuel-main",
     },
     {
       name: "ClassVitals",
@@ -91,7 +91,7 @@ export const portfolio: PortfolioTemplateProps = {
       screens: ["feed", "cover", "detail"],
       accent: "#277a89",
       tag: "embedded systems",
-      href: "https://github.com/chetanvhsk-wq/ClassVitals",
+      href: "https://github.com/chetanvenugopala/ClassVitals",
     },
     {
       name: "RailBook",
@@ -104,7 +104,7 @@ export const portfolio: PortfolioTemplateProps = {
       screens: ["cover", "detail", "feed"],
       accent: "#5c7791",
       tag: "Java mini-project",
-      href: "https://github.com/chetanvhsk-wq/RailBook",
+      href: "https://github.com/chetanvenugopala/RailBook",
     },
   ],
   factsNote: "A few things I’m exploring",
