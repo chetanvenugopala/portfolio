@@ -116,7 +116,7 @@ export const portfolio: PortfolioTemplateProps = {
   thanks: "Thank you",
   email: "chetanvenugopala5@gmail.com",
   links: [
-    { label: "GitHub", href: "https://github.com/chetanvhsk-wq" },
+    { label: "GitHub", href: "https://github.com/chetanvenugopala" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/chetanvenugopala/" },
     { label: "Reddit", href: "https://www.reddit.com/u/Candid_Criticism_207/" },
   ],

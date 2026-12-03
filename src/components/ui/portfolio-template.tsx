@@ -9,7 +9,8 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react"
-import { CARD_ART, CARTON_ART, FONTS, STICKERS } from "./bunkum-assets"
+import { FONTS, STICKERS } from "./bunkum-assets"
+import { CARD_ART, CARTON_ART, PROJECT_ART, certCardUri } from "./bunkum-art"
 
 /* ------------------------------------------------------------------ types */
 
@@ -155,12 +156,12 @@ export const PAD = 0
 export const VB_W = PAD * 2 + CELLS.reduce((a, b) => a + b, 0) + GAP * (CELLS.length - 1)
 export const cellX = (i: number) => PAD + CELLS.slice(0, i).reduce((a, b) => a + b, 0) + GAP * i
 export const cellMid = (i: number) => cellX(i) + CELLS[i] / 2
-export const STRETCH = 1.89
+export const STRETCH = 1.66
 export const NEAR = 0.139
 export const FAR = 0.462
 export const TAU_LETTER = 105
-export const baseFor = (H: number, scale: number) => (scale > 0 ? Math.max(Math.round((0.43 * H) / scale), 120) : 260)
-export const vbH = (base: number) => Math.ceil(base * STRETCH + 4)
+export const baseFor = (H: number, scale: number) => (scale > 0 ? Math.max(Math.round((0.37 * H) / scale), 120) : 240)
+export const vbH = (base: number) => Math.ceil(base * STRETCH + 120)
 export const pullAt = (d: number, W: number) => (W > 0 ? clamp01((FAR * W - Math.abs(d)) / ((FAR - NEAR) * W)) : 0)
 
 const f = (n: number) => (Math.round(n * 10) / 10).toString()
@@ -215,7 +216,8 @@ export function glyph(ch: string, ox: number, w: number, h: number, base: number
       )
     }
     case "N":
-      return "M" + f(a) + " " + f(h) + "V" + f(top) + "L" + f(b) + " " + f(bot) + "M" + f(b) + " " + f(h) + "V0M" + f(a) + " " + f(top) + "V0"
+      // Three independent subpaths keep top-left and bottom-right corners crisp with zero miter notches.
+      return "M" + f(a) + " 0V" + f(h) + "M" + f(b) + " 0V" + f(h) + "M" + f(a) + " " + f(top * 0.5) + "L" + f(b) + " " + f(h - top * 0.5)
     case "B": {
       const m = top + (bb - top) * 0.44
       const bu = b - 7
@@ -270,12 +272,12 @@ export function pendulum(a: number, w: number, dtMs: number): [number, number] {
 export const LET_GO = 5
 export const letsGo = (pokes: number) => pokes > 0 && pokes % LET_GO === 0
 
-// ---- themes: the badge cycles them instantly
+// ---- themes: each palette defines bg, fg (hero/footer ink), deep, and high-contrast pill colours
 export const THEMES = [
-  { name: "Cobalt", bg: "#2731e8", fg: "#ffe98a", deep: "#0d137a" },
-  { name: "Tomato", bg: "#ff4a2e", fg: "#6e0d05", deep: "#3d0702" },
-  { name: "Night", bg: "#0c0c10", fg: "#f6f1e3", deep: "#000000" },
-  { name: "Pistachio", bg: "#b9e27c", fg: "#1d3a12", deep: "#0f2208" },
+  { name: "Cobalt", bg: "#2731e8", fg: "#ffe98a", deep: "#0d137a", pillBg: "#ffe98a", pillFg: "#0d137a" },
+  { name: "Tomato", bg: "#ff4a2e", fg: "#4a0600", deep: "#3d0702", pillBg: "#4a0600", pillFg: "#fff4e6" },
+  { name: "Night", bg: "#0c0c10", fg: "#f6f1e3", deep: "#000000", pillBg: "#f6f1e3", pillFg: "#0c0c10" },
+  { name: "Pistachio", bg: "#b9e27c", fg: "#16300d", deep: "#0f2208", pillBg: "#16300d", pillFg: "#f4fbe8" },
 ] as const
 export const nextTheme = (i: number) => (i + 1) % THEMES.length
 
@@ -284,78 +286,35 @@ export const GRID_AT = 0.06
 export const pitchFor = (W: number) => (W < 640 ? W / 4.5 : W < 1000 ? W / 8 : W / 13.5)
 export const wrap = (x: number, m: number) => (m > 0 ? ((x % m) + m) % m : 0)
 export const cellKind = (c: number, r: number, n: number) => (((c * 7 + r * 11 + ((r & 1) ? 3 : 0)) % n) + n) % n
-export const ROW = 1.75
+export const ROW = 1.28
 export const gridPanAt = (p: number) => Math.max(0, p - GRID_AT) * 18
 // #endregion
 
 /* ------------------------------------------------------------- helpers */
 
-const SHAPES = ["1/1", "3/4", "4/3", "1/1", "4/5", "5/4"]
+const SHAPES = ["1/1", "4/5", "5/4", "1/1", "3/4", "4/3"]
 const POOL_C = 16
 const POOL_R = 10
 const BOX_KEYS = ["box0", "box1", "box2", "box3", "box4", "box5"] as const
 
 const stripMarks = (s: string) => s.replace(/\*([^*]+)\*/g, "$1").replace(/\[([^\]]+)\]/g, "$1")
 
-const makeCertCardUri = (cert: PortfolioCertification, idx: number) => {
-  const palettes = [
-    ["#ffe98a", "#0c0c10", "#2731e8"],
-    ["#b9e27c", "#0c0c10", "#1d3a12"],
-    ["#ff4a2e", "#ffe98a", "#0c0c10"],
-    ["#2731e8", "#ffe98a", "#0d137a"],
-    ["#f6f1e3", "#0c0c10", "#ff4a2e"],
-    ["#0c0c10", "#f6f1e3", "#b9e27c"],
-  ]
-  const [bg, fg, accent] = palettes[idx % palettes.length]
-  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-  const words = cert.title.split(/\s+/)
-  const lines: string[] = []
-  let cur = ""
-  for (const w of words) {
-    if ((cur + " " + w).trim().length > 18 && cur) {
-      lines.push(cur)
-      cur = w
-    } else {
-      cur = (cur + " " + w).trim()
-    }
-  }
-  if (cur) lines.push(cur)
-  const shown = lines.slice(0, 3)
-  const issuer = esc((cert.issuer || "Certification").toUpperCase())
-  const dateLine = esc([cert.issued ? "ISSUED " + cert.issued : "", cert.expires ? "EXP " + cert.expires : ""].filter(Boolean).join(" · ") || "VERIFIED CREDENTIAL")
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
-    <rect width="360" height="360" fill="${bg}"/>
-    <rect x="18" y="18" width="324" height="324" rx="22" fill="none" stroke="${fg}" stroke-width="6"/>
-    <rect x="36" y="42" width="288" height="40" rx="20" fill="${fg}"/>
-    <text x="180" y="68" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="700" font-size="16" fill="${bg}">${issuer}</text>
-    ${shown
-      .map(
-        (ln, i) =>
-          `<text x="180" y="${152 + i * 38 - (shown.length - 1) * 14}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="28" fill="${fg}">${esc(ln)}</text>`,
-      )
-      .join("")}
-    <circle cx="180" cy="252" r="14" fill="${accent}" stroke="${fg}" stroke-width="4"/>
-    <text x="180" y="308" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="700" font-size="14" fill="${fg}">${dateLine}</text>
-  </svg>`
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg).replace(/[()']/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())
-}
-
 /* ------------------------------------------------------------- styles */
 
 const CSS =
-  ".bkm-root{--blue:#2731e8;--deep:#0d137a;--butter:#ffe98a;--cream:#fff8dc;--ink:#0c0c10;--paper:#f6f1e3;position:relative;overflow:clip;background:var(--ink);color:var(--paper);font-family:BkmSans,'Inter Tight',ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
+  ".bkm-root{--blue:#2731e8;--deep:#0d137a;--butter:#ffe98a;--pill-bg:#ffe98a;--pill-fg:#0d137a;--cream:#fff8dc;--ink:#0c0c10;--paper:#f6f1e3;position:relative;overflow:clip;background:var(--ink);color:var(--paper);font-family:BkmSans,'Inter Tight',ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
   ".dark .bkm-root{--ink:#08080b}" +
   ".bkm-root *{box-sizing:border-box}" +
   ".bkm-root svg,.bkm-root img{max-width:none}" +
   ".bkm-mono{font-family:BkmMono,'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase}" +
   ".bkm-speck{background-color:var(--blue);background-image:radial-gradient(circle at 30% 40%,rgba(255,255,255,.14) 0 1.2px,transparent 1.8px),radial-gradient(circle at 70% 60%,rgba(0,0,0,.22) 0 1.6px,transparent 2.3px),radial-gradient(circle at 50% 50%,rgba(255,255,255,.08) 0 2.4px,transparent 3px);background-size:37px 41px,53px 47px,113px 97px}" +
   ".bkm-stars{background-color:var(--ink);background-image:radial-gradient(circle at 20% 30%,rgba(246,241,227,.42) 0 1px,transparent 1.6px),radial-gradient(circle at 80% 70%,rgba(246,241,227,.22) 0 1.3px,transparent 2px),radial-gradient(circle at 50% 50%,rgba(246,241,227,.12) 0 2px,transparent 2.6px);background-size:71px 83px,113px 97px,197px 181px}" +
-  /* nav: pills in the letter colour, labels that roll up right-to-left with a springy settle */
+  /* nav: pills in high-contrast theme colours, labels roll up right-to-left */
   ".bkm-chrome{position:sticky;top:0;height:0;z-index:50}" +
   ".bkm-nav{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;padding:18px 18px 0;pointer-events:none}" +
-  ".bkm-pill{position:relative;display:flex;align-items:center;height:48px;padding:0 14px 0 18px;border:0;border-radius:51px;background:var(--butter);color:var(--deep);font:inherit;font-size:17px;font-weight:700;letter-spacing:-.015em;text-decoration:none;cursor:pointer;pointer-events:auto;transition:transform .55s cubic-bezier(.2,1.6,.4,1)}" +
+  ".bkm-pill{position:relative;display:flex;align-items:center;height:48px;padding:0 16px 0 18px;border:0;border-radius:51px;background:var(--pill-bg);color:var(--pill-fg);font:inherit;font-size:17px;font-weight:700;letter-spacing:-.015em;text-decoration:none;cursor:pointer;pointer-events:auto;transition:transform .55s cubic-bezier(.2,1.6,.4,1)}" +
   ".bkm-pill[data-near]{transition:transform .1s linear}" +
-  ".bkm-pill:focus-visible,.bkm-hit:focus-visible{outline:2px solid var(--butter);outline-offset:3px}" +
+  ".bkm-pill:focus-visible,.bkm-hit:focus-visible{outline:2px solid var(--pill-bg);outline-offset:3px}" +
   ".bkm-brand{flex:2;justify-content:space-between;font-weight:800;letter-spacing:.01em}" +
   ".bkm-brand small{font-size:14px;font-weight:700;letter-spacing:-.02em}" +
   ".bkm-link{flex:1}" +
@@ -375,11 +334,11 @@ const CSS =
   ".bkm-perch[data-boing]{animation:bkm-boing .6s cubic-bezier(.3,1.8,.5,1)}" +
   "@keyframes bkm-boing{0%{transform:scale(1.25,.7)}45%{transform:scale(.85,1.2) translateY(-14px)}100%{transform:none}}" +
   ".bkm-hit{cursor:pointer;outline:none}" +
-  ".bkm-sigfix{position:absolute;left:18px;bottom:16px;width:82px;height:auto;color:var(--butter)}" +
+  ".bkm-sigfix{position:absolute;left:18px;bottom:18px;width:82px;height:auto;color:var(--butter);z-index:4;pointer-events:none}" +
   ".bkm-sigfix path,.bkm-sig path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}" +
-  ".bkm-copy{position:absolute;right:18px;bottom:18px;max-width:320px;text-align:right;font-size:14px;line-height:1.3;font-weight:700;color:var(--butter)}" +
+  ".bkm-copy{position:absolute;right:18px;bottom:18px;max-width:320px;margin:0;text-align:right;font-size:14px;line-height:1.35;font-weight:700;color:var(--butter);z-index:4}" +
   /* the carton */
-  ".bkm-box{position:absolute;left:50%;top:48%;--s:clamp(110px,14.6vw,230px);width:var(--s);height:calc(var(--s) * 1.86);margin:calc(var(--s) * -.93) 0 0 calc(var(--s) * -.5);perspective:1100px;pointer-events:none;z-index:3}" +
+  ".bkm-box{position:absolute;left:50%;top:53%;--s:clamp(104px,13.6vw,206px);width:var(--s);height:calc(var(--s) * 1.86);margin:calc(var(--s) * -.93) 0 0 calc(var(--s) * -.5);perspective:1100px;pointer-events:none;z-index:3}" +
   ".bkm-pose,.bkm-look,.bkm-spin,.bkm-body{position:absolute;inset:0;transform-style:preserve-3d}" +
   ".bkm-pose{transform:rotateX(14deg) rotateY(-8deg)}" +
   ".bkm-body{transform:rotateX(-30deg) rotateY(140deg)}" +
@@ -394,94 +353,107 @@ const CSS =
   ".bkm-f4{transform:rotateX(90deg) translateZ(calc(var(--s) * .93))}" +
   ".bkm-f5{transform:rotateX(-90deg) translateZ(calc(var(--s) * .93))}" +
   /* studio / about */
-  ".bkm-panel{position:relative;z-index:4;padding:clamp(100px,14vh,140px) 18px clamp(80px,12vh,130px)}" +
-  ".bkm-h2{margin:0 0 clamp(36px,6vh,64px);text-align:center;font-weight:800;font-size:clamp(40px,4.4vw,64px);line-height:1;letter-spacing:-.04em;color:var(--paper)}" +
-  ".bkm-h2 sup{font-family:BkmMono,'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.06em;vertical-align:top;margin-left:.7em;color:var(--paper);opacity:.8}" +
-  ".bkm-cols{display:grid;grid-template-columns:1.9fr 1fr 1fr 1fr;gap:clamp(20px,3vw,48px)}" +
-  ".bkm-about p{margin:0 0 1.1em;max-width:44ch;font-size:15px;line-height:1.38;font-weight:700}" +
-  ".bkm-col h3{margin:0 0 12px;font-weight:500;opacity:.8}" +
-  ".bkm-col ul{margin:0;padding:0;list-style:none;font-size:15px;line-height:1.5;font-weight:700}" +
-  ".bkm-col li+li{margin-top:2px}" +
-  ".bkm-col small{display:block;font-size:12px;font-weight:500;opacity:.62;line-height:1.3;margin-bottom:4px}" +
-  ".bkm-col a{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .4s}" +
+  ".bkm-panel{position:relative;z-index:4;padding:clamp(108px,14vh,148px) clamp(24px,3.2vw,48px) clamp(80px,12vh,130px)}" +
+  ".bkm-h2{margin:0 0 clamp(36px,6vh,60px);text-align:center;font-weight:800;font-size:clamp(40px,4.4vw,64px);line-height:1.02;letter-spacing:-.025em;color:var(--paper)}" +
+  ".bkm-h2 sup{font-family:BkmMono,'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.06em;vertical-align:super;margin-left:.65em;color:rgba(246,241,227,.72)}" +
+  ".bkm-cols{display:grid;grid-template-columns:1.75fr 1fr 1fr 1.05fr;gap:clamp(24px,3vw,48px);align-items:start}" +
+  ".bkm-about p{margin:0 0 1.15em;max-width:44ch;font-size:15px;line-height:1.58;font-weight:400;color:rgba(246,241,227,.86)}" +
+  ".bkm-about p:first-child{font-size:clamp(17px,1.4vw,20px);line-height:1.45;font-weight:500;color:var(--paper)}" +
+  ".bkm-col h3{margin:0 0 14px;font-weight:500;color:rgba(246,241,227,.72)}" +
+  ".bkm-col ul{margin:0;padding:0;list-style:none;font-size:15px;line-height:1.45;font-weight:600;color:var(--paper)}" +
+  ".bkm-col li+li{margin-top:8px}" +
+  ".bkm-col small{display:block;font-size:12px;font-weight:400;color:rgba(246,241,227,.66);line-height:1.38;margin-top:2px}" +
+  ".bkm-col a{color:inherit;text-decoration:none;word-break:break-word;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .4s}" +
   ".bkm-col a:hover{background-size:100% 1.5px}" +
-  ".bkm-star{position:absolute;right:clamp(16px,6vw,90px);top:clamp(70px,10vh,110px);width:clamp(64px,7vw,110px);height:auto;transform:rotate(8deg)}" +
+  ".bkm-star{position:absolute;right:clamp(24px,7vw,108px);top:clamp(74px,10vh,112px);width:clamp(60px,6.5vw,98px);height:auto;transform:rotate(8deg)}" +
   /* index */
-  ".bkm-index{position:relative;z-index:4;padding:clamp(60px,10vh,110px) 18px clamp(80px,14vh,160px)}" +
-  ".bkm-thead,.bkm-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 28px;align-items:center;gap:16px}" +
-  ".bkm-thead{padding:0 14px 12px;font-size:15px;font-weight:800}" +
-  ".bkm-row{position:relative;width:100%;min-height:42px;padding:6px 14px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}" +
-  ".bkm-row::before{content:'';position:absolute;inset:0;border-radius:6px;background:var(--paper);opacity:0;transition:opacity .2s}" +
+  ".bkm-index{position:relative;z-index:4;padding:clamp(96px,13vh,140px) clamp(24px,3.2vw,48px) clamp(80px,14vh,150px)}" +
+  ".bkm-group+.bkm-group{margin-top:34px}" +
+  ".bkm-ghead{display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px;color:rgba(246,241,227,.72)}" +
+  ".bkm-thead,.bkm-row{display:grid;grid-template-columns:1.35fr 1fr .8fr 28px;align-items:center;gap:16px}" +
+  ".bkm-thead{padding:0 14px 10px;font-size:14px;font-weight:700;color:rgba(246,241,227,.75);border-bottom:1px solid rgba(246,241,227,.16)}" +
+  ".bkm-row{position:relative;width:100%;min-height:46px;padding:8px 14px;border:0;border-bottom:1px solid rgba(246,241,227,.09);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}" +
+  ".bkm-row::before{content:'';position:absolute;inset:2px 0;border-radius:6px;background:var(--paper);opacity:0;transition:opacity .2s}" +
   "@media (hover:hover){.bkm-row:hover::before{opacity:.07}}" +
   ".bkm-row>span{position:relative;font-size:15px;font-weight:700;letter-spacing:-.01em}" +
-  ".bkm-row .bkm-dim{opacity:.72}" +
-  ".bkm-arrow{justify-self:end;opacity:.7}" +
+  ".bkm-row .bkm-dim{font-weight:500;color:rgba(246,241,227,.74)}" +
+  ".bkm-arrow{justify-self:end;opacity:.75}" +
   ".bkm-arrow svg{width:20px;height:20px;display:block}" +
   /* archive */
   ".bkm-arch{position:relative;z-index:4}" +
+  ".bkm-arch .bkm-stage::before,.bkm-arch .bkm-stage::after{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:3;transition:opacity .35s}" +
+  ".bkm-arch .bkm-stage::before{top:0;height:110px;background:linear-gradient(to bottom,rgba(12,12,16,.88),rgba(12,12,16,0))}" +
+  ".bkm-arch .bkm-stage::after{bottom:0;height:96px;background:linear-gradient(to top,rgba(12,12,16,.92),rgba(12,12,16,0))}" +
+  ".bkm-arch[data-mode=preview] .bkm-stage::before,.bkm-arch[data-mode=preview] .bkm-stage::after{opacity:0}" +
   ".bkm-grid{position:absolute;inset:0;transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}" +
   ".bkm-arch[data-mode=preview] .bkm-grid{opacity:0;transform:scale(1.35);pointer-events:none}" +
   ".bkm-cell{position:absolute;left:0;top:0;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;will-change:transform}" +
-  ".bkm-cell i{display:block;width:62%;background-color:#16161b;background-size:cover;background-position:center;border-radius:3px;transition:transform .35s cubic-bezier(.2,1.5,.4,1)}" +
-  "@media (hover:hover){.bkm-cell:hover i{transform:scale(1.18)}}" +
-  ".bkm-cell:focus-visible{outline:2px solid var(--butter);outline-offset:-4px}" +
+  ".bkm-cell i{display:block;width:76%;background-color:#16161b;background-size:cover;background-position:center;border-radius:6px;transition:transform .35s cubic-bezier(.2,1.5,.4,1)}" +
+  "@media (hover:hover){.bkm-cell:hover i{transform:scale(1.16)}}" +
+  ".bkm-cell:focus-visible{outline:2px solid var(--pill-bg);outline-offset:-4px}" +
   ".bkm-pv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}" +
   ".bkm-arch[data-mode=grid] .bkm-pv{opacity:0;transform:scale(.3);pointer-events:none}" +
-  ".bkm-pvbig{position:relative;height:min(63%,82vw);aspect-ratio:3/4;border:0;padding:0;background-size:cover;background-position:center;background-color:#16161b;z-index:2;border-radius:4px}" +
+  ".bkm-pvbig{position:relative;height:min(60%,80vw);aspect-ratio:1/1;border:0;padding:0;background-size:cover;background-position:center;background-color:#16161b;z-index:2;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.45)}" +
   ".bkm-pvrow{position:absolute;left:0;right:0;top:50%;height:0}" +
-  ".bkm-pvrow button{position:absolute;top:0;width:clamp(34px,3.6vw,56px);aspect-ratio:1;margin-top:clamp(-28px,-1.8vw,-17px);padding:0;border:0;border-radius:3px;background-size:cover;background-position:center;background-color:#16161b;cursor:pointer;transition:transform .3s cubic-bezier(.2,1.5,.4,1)}" +
-  "@media (hover:hover){.bkm-pvrow button:hover{transform:scale(1.15)}}" +
-  ".bkm-pvcap{position:absolute;left:50%;bottom:clamp(14px,4vh,40px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 16px;border-radius:999px;background:var(--paper);color:var(--ink);white-space:nowrap}" +
+  ".bkm-pvrow button{position:absolute;top:0;width:clamp(46px,5.2vw,76px);aspect-ratio:1;margin-top:clamp(-38px,-2.6vw,-23px);padding:0;border:1.5px solid rgba(246,241,227,.18);border-radius:8px;background-size:cover;background-position:center;background-color:#16161b;cursor:pointer;transition:transform .3s cubic-bezier(.2,1.5,.4,1),border-color .2s}" +
+  "@media (hover:hover){.bkm-pvrow button:hover{transform:scale(1.15);border-color:rgba(246,241,227,.65)}}" +
+  ".bkm-pvcap{position:absolute;left:50%;bottom:clamp(18px,4.5vh,42px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 16px;border-radius:999px;background:var(--paper);color:var(--ink);white-space:nowrap;font-weight:700;z-index:4}" +
   ".bkm-count{position:absolute;right:18px;bottom:18px;z-index:4;color:var(--paper)}" +
   ".bkm-archtitle{position:absolute;left:18px;bottom:16px;z-index:4;color:var(--paper);font-weight:800;font-size:15px;margin:0}" +
   /* footer */
-  ".bkm-foot{position:relative;z-index:4;padding:clamp(80px,14vh,150px) 18px 22px;color:var(--butter)}" +
-  ".bkm-big{margin:0;font-weight:800;font-size:clamp(54px,10.5vw,190px);line-height:.84;letter-spacing:-.06em;color:var(--butter)}" +
-  ".bkm-sub{max-width:34ch;margin:clamp(22px,4vh,36px) 0 0;font-size:clamp(16px,1.4vw,21px);font-weight:700;line-height:1.3}" +
-  ".bkm-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(26px,5vh,44px)}" +
-  ".bkm-cta{height:56px;padding:0 24px;font-size:16px;gap:12px}" +
+  ".bkm-foot{position:relative;z-index:4;padding:clamp(96px,13vh,136px) 18px 24px;color:var(--butter)}" +
+  ".bkm-big{margin:0;font-weight:800;font-size:clamp(48px,8.8vw,150px);line-height:.86;letter-spacing:-.05em;color:var(--butter)}" +
+  ".bkm-sub{max-width:36ch;margin:clamp(18px,3vh,30px) 0 0;font-size:clamp(16px,1.35vw,20px);font-weight:700;line-height:1.35}" +
+  ".bkm-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(22px,4vh,36px)}" +
+  ".bkm-cta{height:54px;padding:0 24px;font-size:16px;gap:12px}" +
   ".bkm-cta.bkm-ghost{background:transparent;color:var(--butter);box-shadow:inset 0 0 0 2px var(--butter)}" +
   ".bkm-cta>span{display:inline-flex;align-items:center;gap:12px;transition:transform .55s cubic-bezier(.2,1.6,.4,1)}" +
   ".bkm-cta[data-near]>span{transition:transform .1s linear}" +
   ".bkm-cta svg{width:16px;height:16px}" +
-  ".bkm-fan{position:absolute;right:clamp(24px,7vw,130px);top:clamp(90px,15vh,160px);width:clamp(190px,21vw,320px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer}" +
+  ".bkm-fan{position:absolute;right:clamp(34px,7vw,130px);top:clamp(96px,14vh,148px);width:clamp(180px,19vw,280px);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer}" +
   ".bkm-fan i{position:absolute;inset:0;border-radius:14px;border:3px solid var(--ink);background-color:#16161b;background-size:cover;background-position:center;box-shadow:7px 9px 0 var(--deep);transform:rotate(var(--r));transition:transform .7s cubic-bezier(.2,1.5,.4,1)}" +
-  ".bkm-fan:hover i:nth-child(1),.bkm-fan:focus-visible i:nth-child(1){transform:translate(-46%,10%) rotate(-17deg)}" +
-  ".bkm-fan:hover i:nth-child(2),.bkm-fan:focus-visible i:nth-child(2){transform:translate(46%,10%) rotate(15deg)}" +
+  ".bkm-fan:hover i:nth-child(1),.bkm-fan:focus-visible i:nth-child(1){transform:translate(-44%,10%) rotate(-17deg)}" +
+  ".bkm-fan:hover i:nth-child(2),.bkm-fan:focus-visible i:nth-child(2){transform:translate(44%,10%) rotate(15deg)}" +
   ".bkm-fan:hover i:nth-child(3),.bkm-fan:focus-visible i:nth-child(3){transform:translateY(-12%) rotate(-2deg)}" +
-  ".bkm-fan img{position:absolute;right:-16%;bottom:-18%;width:34%;height:auto;transform:rotate(8deg);transition:transform .7s cubic-bezier(.2,1.5,.4,1);pointer-events:none}" +
-  ".bkm-fan:hover img{transform:rotate(-4deg) translate(10%,-24%)}" +
-  ".bkm-fan:focus-visible{outline:2px solid var(--butter);outline-offset:8px;border-radius:16px}" +
-  ".bkm-strip{display:flex;gap:14px;margin:clamp(56px,10vh,110px) -18px 0;overflow:hidden;padding:8px 0}" +
+  ".bkm-fan img{position:absolute;right:-14%;bottom:-16%;width:32%;height:auto;transform:rotate(8deg);transition:transform .7s cubic-bezier(.2,1.5,.4,1);pointer-events:none}" +
+  ".bkm-fan:hover img{transform:rotate(-4deg) translate(10%,-20%)}" +
+  ".bkm-fan:focus-visible{outline:2px solid var(--pill-bg);outline-offset:8px;border-radius:16px}" +
+  ".bkm-strip{display:flex;gap:14px;margin:clamp(42px,7vh,76px) -18px 0;overflow:hidden;padding:8px 0}" +
   ".bkm-strip>div{display:flex;gap:14px;flex:none;animation:bkm-marq 46s linear infinite}" +
-  ".bkm-strip i{flex:none;width:clamp(84px,9vw,128px);aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);background-color:#16161b;background-size:cover;background-position:center;transform:rotate(var(--t))}" +
+  ".bkm-strip i{flex:none;width:clamp(76px,8vw,112px);aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);background-color:#16161b;background-size:cover;background-position:center;transform:rotate(var(--t))}" +
   "@keyframes bkm-marq{to{transform:translateX(calc(-100% - 14px))}}" +
-  ".bkm-legal{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:clamp(40px,7vh,72px)}" +
-  ".bkm-sig{width:clamp(90px,10vw,130px);height:auto;color:var(--butter)}" +
+  ".bkm-legal{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:clamp(28px,5vh,52px)}" +
+  ".bkm-sig{width:clamp(90px,10vw,126px);height:auto;color:var(--butter)}" +
   ".bkm-top{background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit}" +
   /* lightbox */
-  ".bkm-lb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:rgba(12,12,16,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:bkm-fade .3s both}" +
+  ".bkm-lb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:rgba(12,12,16,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:bkm-fade .28s both}" +
   "@keyframes bkm-fade{from{opacity:0}}" +
-  ".bkm-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(580px,90vw)}" +
-  ".bkm-lb img{display:block;width:min(520px,82vw,54vh);height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#16161b;animation:bkm-pop .5s cubic-bezier(.2,1.4,.4,1) both}" +
-  "@keyframes bkm-pop{from{transform:scale(.6);opacity:0}}" +
+  ".bkm-lbclose{position:fixed;top:20px;right:20px;z-index:72}" +
+  ".bkm-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(560px,90vw)}" +
+  ".bkm-lb img{display:block;width:min(460px,80vw,48vh);height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#16161b;animation:bkm-pop .45s cubic-bezier(.2,1.4,.4,1) both}" +
+  "@keyframes bkm-pop{from{transform:scale(.68);opacity:0}}" +
   ".bkm-lbinfo{text-align:center;color:var(--paper);max-width:52ch}" +
-  ".bkm-lbinfo p{margin:0 0 10px;font-size:14px;line-height:1.45;opacity:.88}" +
-  ".bkm-lbext{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--butter);color:var(--deep);font-weight:800;font-size:12px;text-decoration:none}" +
+  ".bkm-lbtitle{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--paper)}" +
+  ".bkm-lbsub{margin:0 0 10px;color:rgba(246,241,227,.68)}" +
+  ".bkm-lbinfo p.bkm-lbdesc{margin:0 0 12px;font-size:14px;line-height:1.5;color:rgba(246,241,227,.86)}" +
+  ".bkm-lbext{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);font-weight:800;font-size:12px;text-decoration:none}" +
   ".bkm-lb figcaption{display:flex;gap:16px;align-items:center;color:var(--paper);flex-wrap:wrap;justify-content:center}" +
-  ".bkm-lbbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--paper);background:none;color:var(--paper);cursor:pointer;font:inherit;font-size:18px}" +
-  ".bkm-lbbtn:focus-visible{outline:2px solid var(--butter);outline-offset:3px}" +
+  ".bkm-lbbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(246,241,227,.6);background:rgba(12,12,16,.5);color:var(--paper);cursor:pointer;font:inherit;font-size:18px;transition:border-color .2s,background .2s}" +
+  ".bkm-lbbtn:hover{border-color:var(--paper);background:rgba(246,241,227,.12)}" +
+  ".bkm-lbbtn:focus-visible{outline:2px solid var(--pill-bg);outline-offset:3px}" +
   /* toast + context label */
-  ".bkm-toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,calc(100% + 48px));padding:12px 18px;border-radius:999px;background:var(--butter);color:var(--deep);font-weight:800;font-size:14px;transition:transform .5s cubic-bezier(.2,1.5,.4,1);pointer-events:none;white-space:nowrap}" +
+  ".bkm-toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,calc(100% + 48px));padding:12px 18px;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);font-weight:800;font-size:14px;transition:transform .5s cubic-bezier(.2,1.5,.4,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}" +
   ".bkm-toast[data-on]{transform:translate(-50%,0)}" +
   ".bkm-cursor{display:none;position:fixed;left:0;top:0;z-index:90;pointer-events:none}" +
-  ".bkm-clab{position:absolute;left:16px;top:16px;padding:6px 10px;border-radius:999px;background:var(--butter);color:var(--deep);white-space:nowrap;opacity:0;transform:scale(.5);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,1.5,.4,1),opacity .15s}" +
+  ".bkm-clab{position:absolute;left:16px;top:16px;padding:6px 10px;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);white-space:nowrap;opacity:0;transform:scale(.5);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,1.5,.4,1),opacity .15s;box-shadow:0 4px 12px rgba(0,0,0,.28)}" +
+  ".bkm-cursor[data-flipx] .bkm-clab{left:auto;right:16px;transform-origin:100% 0}" +
+  ".bkm-cursor[data-flipy] .bkm-clab{top:auto;bottom:16px}" +
   ".bkm-cursor[data-label] .bkm-clab{opacity:1;transform:none}" +
   "@media (hover:hover) and (pointer:fine){.bkm-cursor{display:block}}" +
   ".bkm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   /* small screens */
   "@media (max-width:900px){.bkm-fan{display:none}.bkm-cols{grid-template-columns:1fr 1fr}.bkm-about{grid-column:1/-1}}" +
-  "@media (max-width:640px){.bkm-nav{gap:5px;padding:10px 10px 0}.bkm-pill{height:38px;padding:0 10px 0 12px;font-size:14px}.bkm-brand small{display:none}.bkm-badge{width:38px}.bkm-badge svg{width:24px;height:24px}.bkm-word{left:10px;right:10px;top:62px}.bkm-copy{display:none}.bkm-cols{grid-template-columns:1fr}.bkm-thead,.bkm-row{grid-template-columns:1fr 90px 20px;padding:6px 6px}.bkm-thead>span:nth-child(2),.bkm-row>span:nth-child(2){display:none}.bkm-legal{flex-direction:column;align-items:flex-start}.bkm-star{display:none}}" +
+  "@media (max-width:640px){.bkm-nav{gap:5px;padding:10px 10px 0}.bkm-pill{height:38px;padding:0 10px 0 12px;font-size:14px}.bkm-brand small{display:none}.bkm-badge{width:38px}.bkm-badge svg{width:24px;height:24px}.bkm-word{left:10px;right:10px;top:62px}.bkm-copy{display:none}.bkm-cols{grid-template-columns:1fr}.bkm-thead,.bkm-row{grid-template-columns:1fr 90px 20px;padding:8px 6px}.bkm-thead>span:nth-child(2),.bkm-row>span:nth-child(2){display:none}.bkm-legal{flex-direction:column;align-items:flex-start}.bkm-star{display:none}.bkm-pvrow button{width:38px;margin-top:-19px}}" +
   "@media (prefers-reduced-motion:reduce){.bkm-root *{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}"
 
 /* ------------------------------------------------------------- helpers */
@@ -503,7 +475,7 @@ const Arrow = () => (
 )
 
 const SIG_CHETAN =
-  "M46 22c-16-6-32 10-32 28 0 14 12 20 26 12M52 14c-2 18-4 36-4 48 4-16 14-24 20-16 3 6 0 14 2 18M74 52c8-2 16-8 14-14-3-6-14-2-14 10 0 10 10 14 18 8M106 18c-2 16-2 32 0 44 2 4 8 4 12 0M96 34c8-2 18-3 24-2M138 42c-8-4-16 4-16 14 0 8 8 10 14 2 2-4 3-10 3-14 0 8 2 14 6 16M152 60c0-8 1-16 3-18 4 8 10 16 14 16 4-4 3-12 5-16 2 6 3 12 6 16M16 76c48-6 112-10 176-5"
+  "M44 22c-15-6-30 10-30 28 0 14 12 20 25 12M50 14c-2 18-4 36-4 48 4-16 14-24 20-16 3 6 0 14 2 18M72 52c8-2 16-8 14-14-3-6-14-2-14 10 0 10 10 14 18 8M104 18c-2 16-2 32 0 44 2 4 8 4 12 0M94 34c8-2 18-3 24-2M136 42c-8-4-16 4-16 14 0 8 8 10 14 2 2-4 3-10 3-14 0 8 2 14 6 16M150 42l2 18M152 48c4-8 14-8 16 0v12c0 2 4 2 7-1M16 76c48-6 112-10 176-5"
 
 const bg = (k: string) => ({ backgroundImage: "var(--bk-" + k + ")" }) as CSSProperties
 
@@ -539,7 +511,7 @@ export default function PortfolioTemplate({
     els.current[k] = el
   }
   const clipId = "bkm-clip" + useId().replace(/[^a-zA-Z0-9]/g, "")
-  const [base, setBase] = useState(260)
+  const [base, setBase] = useState(240)
   const [lb, setLb] = useState<number>(-1)
   const [theme, setTheme] = useState(0)
   const [mode, setMode] = useState("preview")
@@ -547,15 +519,17 @@ export default function PortfolioTemplate({
   const [toast, setToast] = useState({ text: "", on: false })
   const toastTimer = useRef(0)
 
-  // Build the 18-item Archive wall from Chetan's projects + stack/cert graphic cards.
+  // Build the 18-item Archive wall from bespoke project artwork + stack/credential cards.
   const wallItems: WallItem[] = useMemo(() => {
     const items: WallItem[] = []
-    const frameLabels = ["Overview", "Interface", "Details"]
+    const frameLabels = ["Overview", "Interface", "Architecture"]
     for (const p of projects) {
-      const imgs = p.images && p.images.length ? p.images : [CARD_ART.java]
+      const slug = p.name.toLowerCase().replace(/[^a-z0-9]/g, "")
+      const customFrames = PROJECT_ART[slug]
+      const imgs = customFrames && customFrames.length ? customFrames : p.images.length ? p.images : [CARD_ART.java]
       imgs.slice(0, 3).forEach((src, i) => {
         items.push({
-          key: "p_" + p.name.toLowerCase().replace(/[^a-z0-9]/g, "") + "_" + i,
+          key: "p_" + slug + "_" + i,
           title: p.name + " · " + (frameLabels[i] || "View " + (i + 1)),
           subtitle: [p.kind, p.year].filter(Boolean).join(" · "),
           src,
@@ -576,22 +550,27 @@ export default function PortfolioTemplate({
     return items.slice(0, 18)
   }, [projects])
 
-  // Build unified Index + Lightbox list: 4 Projects (mapped to their first wall frame) + 12 Certifications.
-  const indexRows = useMemo(() => {
-    const projectRows = projects.map((p, i) => ({
-      name: p.name,
-      meta: p.kind || p.tag || "Project",
-      year: p.year || year,
-      lbIndex: i * 3 < wallItems.length ? i * 3 : 0,
-    }))
-    const certRows = certifications.map((c, i) => ({
-      name: c.title,
-      meta: c.issuer || "Certification",
-      year: c.issued || "Course",
-      lbIndex: wallItems.length + i,
-    }))
-    return [...projectRows, ...certRows]
-  }, [projects, certifications, wallItems.length, year])
+  const projectRows = useMemo(
+    () =>
+      projects.map((p, i) => ({
+        name: p.name,
+        meta: p.kind || p.tag || "Project",
+        year: p.year || year,
+        lbIndex: i * 3 < wallItems.length ? i * 3 : 0,
+      })),
+    [projects, wallItems.length, year],
+  )
+
+  const certRows = useMemo(
+    () =>
+      certifications.map((c, i) => ({
+        name: c.title,
+        meta: c.issuer || "Certification",
+        year: c.issued || "Coursework",
+        lbIndex: wallItems.length + i,
+      })),
+    [certifications, wallItems.length],
+  )
 
   const lightboxItems: LightboxItem[] = useMemo(() => {
     const wall: LightboxItem[] = wallItems.map((w) => ({
@@ -604,7 +583,7 @@ export default function PortfolioTemplate({
     const certs: LightboxItem[] = certifications.map((c, i) => ({
       title: c.title,
       subtitle: [c.issuer, c.issued ? "Issued " + c.issued : "", c.expires ? "Expires " + c.expires : ""].filter(Boolean).join(" · "),
-      src: makeCertCardUri(c, i),
+      src: certCardUri(c, i),
       summary: c.issuer ? `Completed ${c.title} through ${c.issuer}.` : undefined,
     }))
     return [...wall, ...certs]
@@ -613,14 +592,14 @@ export default function PortfolioTemplate({
   const s = useRef({
     W: 0,
     H: 0,
-    base: 260,
+    base: 240,
     off: {} as Record<string, number>,
     len: {} as Record<string, number>,
     wordX: 0,
     wordW: 1,
     centres: WORD.map(() => 0),
-    hs: WORD.map(() => 260),
-    tg: WORD.map(() => 260),
+    hs: WORD.map(() => 240),
+    tg: WORD.map(() => 240),
     cells: [] as El[],
     imgs: [] as El[],
     fine: false,
@@ -633,6 +612,7 @@ export default function PortfolioTemplate({
     px: -1,
     py: -1,
     over: false,
+    overNav: false,
     touching: false,
     label: "",
     rx: 0,
@@ -677,6 +657,14 @@ export default function PortfolioTemplate({
   const flag = (el: El | null | undefined, name: string, on: boolean) => {
     if (!el) return
     if (on !== el.hasAttribute(name)) on ? el.setAttribute(name, "") : el.removeAttribute(name)
+  }
+  const clearCursorLabel = () => {
+    s.current.label = ""
+    flag(cursorRef.current, "data-label", false)
+  }
+  const openLightbox = (index: number) => {
+    clearCursorLabel()
+    setLb(index)
   }
   const say = (text: string) => {
     setToast({ text, on: true })
@@ -726,7 +714,7 @@ export default function PortfolioTemplate({
     // 1 · hero: the morphing letters, the stickers riding them, the carton
     if (seen("hero")) {
       const heroUp = at("hero") + st.len.hero - H > -H * 0.98
-      const pointing = (st.over && st.fine) || st.touching
+      const pointing = ((st.over && st.fine && !st.overNav) || st.touching) && st.py >= 0 && st.py <= H
       const px = !st.still && heroUp && pointing ? st.px - st.left : null
       stretchTargets(px, st.centres, W, st.base, st.tg)
       for (let i = 0; i < WORD.length; i++) {
@@ -823,7 +811,11 @@ export default function PortfolioTemplate({
       if (e.count && e.count.textContent !== txt) e.count.textContent = txt
     }
 
-    if (st.fine && st.over) put(cursorRef.current, "transform", "translate3d(" + f(st.px) + "px," + f(st.py) + "px,0)")
+    if (st.fine && st.over) {
+      put(cursorRef.current, "transform", "translate3d(" + f(st.px) + "px," + f(st.py) + "px,0)")
+      flag(cursorRef.current, "data-flipx", st.px > W - 150)
+      flag(cursorRef.current, "data-flipy", st.py > H - 64)
+    }
     if (busy && st.visible) schedule()
   }
 
@@ -935,8 +927,9 @@ export default function PortfolioTemplate({
     st.py = ev.clientY
     st.over = true
     const t = ev.target as Element
+    st.overNav = !!(t.closest && t.closest(".bkm-nav"))
     const hit = t.closest ? (t.closest("[data-cursor]") as HTMLElement | null) : null
-    const label = hit ? hit.getAttribute("data-cursor") || "" : ""
+    const label = lb < 0 && hit ? hit.getAttribute("data-cursor") || "" : ""
     if (label !== st.label) {
       st.label = label
       if (labelRef.current) labelRef.current.textContent = label
@@ -964,8 +957,8 @@ export default function PortfolioTemplate({
   const onLeave = (ev: ReactPointerEvent<HTMLDivElement>) => {
     const st = s.current
     if (ev.pointerType === "mouse") st.over = false
-    flag(cursorRef.current, "data-label", false)
-    st.label = ""
+    st.overNav = false
+    clearCursorLabel()
     releaseMagnet()
     schedule()
   }
@@ -1045,12 +1038,12 @@ export default function PortfolioTemplate({
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => el.setAttribute("data-boing", "")))
   }
 
-  // ---- nav: jump to a section
+  // ---- nav: jump to a section cleanly (Archive opens in Preview mode at start of track)
   const jump = (k: string) => {
     const st = s.current
     const root = rootRef.current
     if (!root) return
-    const y = window.scrollY + root.getBoundingClientRect().top + (st.off[k] || 0) + (k === "archive" ? st.H * 0.4 : 0)
+    const y = window.scrollY + root.getBoundingClientRect().top + (st.off[k] || 0)
     window.scrollTo({ top: y, behavior: st.still ? "auto" : "smooth" })
   }
   const copyEmail = () => {
@@ -1066,7 +1059,13 @@ export default function PortfolioTemplate({
 
   const vbh = vbH(base)
   const th = THEMES[theme]
-  const vars = { "--blue": th.bg, "--butter": th.fg, "--deep": th.deep } as Record<string, string>
+  const vars = {
+    "--blue": th.bg,
+    "--butter": th.fg,
+    "--deep": th.deep,
+    "--pill-bg": th.pillBg,
+    "--pill-fg": th.pillFg,
+  } as Record<string, string>
   BOX_KEYS.forEach((k, i) => {
     vars["--bk-" + k] = `url("${CARTON_ART[i]}")`
   })
@@ -1080,8 +1079,8 @@ export default function PortfolioTemplate({
   const safeFocus = focus % wallItems.length
   const focusedItem = wallItems[safeFocus] || wallItems[0]
 
-  const primaryLink = links[0] || { label: "GitHub", href: "https://github.com/chetanvhsk-wq" }
-  const primaryAction: Action = { label: `Open ${primaryLink.label}`, href: primaryLink.href }
+  const primaryLink = links[0] || { label: "GitHub", href: "https://github.com/chetanvenugopala" }
+  const primaryAction: Action = { label: `Open ${primaryLink.label} ↗`, href: primaryLink.href }
 
   const aboutParagraphs = [
     bio ? stripMarks(bio) : "I’m Chetan Venugopala, a Computer Science student at CMR University in Bengaluru.",
@@ -1090,11 +1089,19 @@ export default function PortfolioTemplate({
   ]
 
   const stackItems = tools.length
-    ? tools.map((t) => ({ name: t.name, note: t.note }))
-    : skills.slice(0, 8).map((sk) => ({ name: sk, note: undefined }))
+    ? [
+        ...tools.map((t) => ({ name: t.name, note: t.note })),
+        {
+          name: "Focus areas",
+          note: skills.filter((sk) => !tools.some((t) => t.name.toLowerCase() === sk.toLowerCase())).slice(0, 5).join(" · "),
+        },
+      ]
+    : skills.slice(0, 7).map((sk) => ({ name: sk, note: undefined }))
 
-  const fanKeys = [wallItems[3]?.key || wallItems[0].key, wallItems[0].key, wallItems[wallItems.length - 2]?.key || wallItems[0].key]
+  // Featured projects for the 3-card fan: Classmark, PaceFuel, ClassVitals
+  const fanKeys = [wallItems[3]?.key || wallItems[0].key, wallItems[6]?.key || wallItems[0].key, wallItems[0].key]
   const activeLb = lb >= 0 ? lightboxItems[lb] : null
+  const hCrossbarY = T / 2 + (base - T) * 0.48
 
   return (
     <div
@@ -1112,27 +1119,37 @@ export default function PortfolioTemplate({
 
       <div className="bkm-chrome">
         <nav className="bkm-nav" aria-label="Main">
-          <button type="button" className="bkm-pill bkm-brand" data-magnet="" onClick={() => jump("hero")}>
+          <button
+            type="button"
+            className="bkm-pill bkm-brand"
+            data-magnet=""
+            aria-label={(title || "Chetan").toUpperCase() + ", back to top"}
+            onClick={() => jump("hero")}
+          >
             <span>{(title || "Chetan").toUpperCase()}</span>
             <small>©{year}</small>
-            <span className="bkm-sr">, back to top</span>
           </button>
           {[
             ["studio", "About"],
             ["index", "Index"],
             ["archive", "Archive"],
           ].map(([k, label]) => (
-            <button key={k} type="button" className="bkm-pill bkm-link" data-magnet="" onClick={() => jump(k)}>
+            <button key={k} type="button" className="bkm-pill bkm-link" data-magnet="" aria-label={label} onClick={() => jump(k)}>
               {roll(label)}
-              <span className="bkm-sr">{label}</span>
             </button>
           ))}
-          <button type="button" className="bkm-pill bkm-badge" data-cursor={"Theme: " + th.name} aria-label={"Change colours (now " + th.name + ")"} onClick={rotate}>
+          <button
+            type="button"
+            className="bkm-pill bkm-badge"
+            data-cursor={"Theme: " + th.name}
+            aria-label={"Change colours (now " + th.name + ")"}
+            onClick={rotate}
+          >
             <svg viewBox="0 0 30 30" aria-hidden="true">
               {[0, 1, 2, 3, 4, 5].map((k) => (
                 <ellipse key={k} cx="15" cy="8.6" rx="3.6" ry="6" fill="currentColor" transform={"rotate(" + k * 60 + " 15 15)"} opacity={k % 2 ? 0.55 : 1} />
               ))}
-              <circle cx="15" cy="15" r="3.4" fill="var(--butter)" stroke="currentColor" strokeWidth="1.6" />
+              <circle cx="15" cy="15" r="3.4" fill="var(--pill-bg)" stroke="currentColor" strokeWidth="1.6" />
             </svg>
           </button>
         </nav>
@@ -1152,21 +1169,20 @@ export default function PortfolioTemplate({
                   <path key={i} ref={reg("l" + i)} d={glyph(ch, cellX(i), CELLS[i], base, base)} strokeWidth={T} />
                 ))}
               </g>
-              {/* blob peeks out of the top cup of the H */}
-              <g transform={"translate(" + (cellMid(1) - 25) + " " + 2 + ")"}>
+              {/* blob sits right on top of H's crossbar */}
+              <g transform={"translate(" + (cellMid(1) - 25) + " " + f(hCrossbarY - T / 2 - 44) + ")"}>
                 <g className="bkm-perch bkm-hit" data-cursor="Boop" onClick={boing}>
                   <image href={STICKERS.s0} width={50} height={54} preserveAspectRatio="xMidYMid meet" />
                 </g>
               </g>
-              {/* aubergine hides inside the C's mouth */}
+              {/* aubergine peeks out from behind C's inner vertical spine */}
               <image
                 href={STICKERS.s2}
-                x={cellMid(0) - 10}
-                y={base * 0.44 - 28}
+                x={cellX(0) + T - 6}
+                y={base * 0.34}
                 width={44}
                 height={67}
                 preserveAspectRatio="xMidYMid meet"
-                transform={"rotate(8 " + cellMid(0) + " " + base * 0.46 + ")"}
               />
               {/* Gerald rides the bottom of the T */}
               <g ref={reg("gerald")} transform={"translate(" + cellMid(3) + " " + (base - 2) + ")"}>
@@ -1221,11 +1237,6 @@ export default function PortfolioTemplate({
                   {item.note ? <small>{item.note}</small> : null}
                 </li>
               ))}
-              {skills.length > 0 && (
-                <li>
-                  <small>{skills.slice(0, 6).join(" · ")}</small>
-                </li>
-              )}
             </ul>
           </div>
           <div className="bkm-col">
@@ -1234,7 +1245,9 @@ export default function PortfolioTemplate({
               {education.map((ed) => (
                 <li key={ed.title}>
                   {ed.place || ed.title}
-                  <small>{[ed.place ? ed.title : "", ed.period].filter(Boolean).join(" · ")}</small>
+                  <small>
+                    {[ed.place ? ed.title : "Primary & Middle School", ed.period].filter(Boolean).join(" · ")}
+                  </small>
                 </li>
               ))}
             </ul>
@@ -1267,31 +1280,72 @@ export default function PortfolioTemplate({
         <h2 id="bkm-index" className="bkm-h2">
           Index<sup>( projects &amp; certs )</sup>
         </h2>
-        <div className="bkm-thead" aria-hidden="true">
-          <span>Name</span>
-          <span>Stack / Issuer</span>
-          <span>Year</span>
-          <span />
+
+        <div className="bkm-group">
+          <div className="bkm-ghead bkm-mono">
+            <span>( 01 · Selected Projects )</span>
+            <span>{projectRows.length} builds</span>
+          </div>
+          <div className="bkm-thead" aria-hidden="true">
+            <span>Project</span>
+            <span>Stack</span>
+            <span>Year</span>
+            <span />
+          </div>
+          <div role="list">
+            {projectRows.map((rowItem) => (
+              <button
+                key={rowItem.name}
+                type="button"
+                role="listitem"
+                className="bkm-row"
+                data-cursor="Open"
+                onClick={() => openLightbox(rowItem.lbIndex)}
+              >
+                <span>{rowItem.name}</span>
+                <span className="bkm-dim">{rowItem.meta}</span>
+                <span className="bkm-dim">{rowItem.year}</span>
+                <span className="bkm-arrow">
+                  <Arrow />
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
-        <div role="list">
-          {indexRows.map((rowItem) => (
-            <button
-              key={rowItem.name}
-              type="button"
-              role="listitem"
-              className="bkm-row"
-              data-cursor="Open"
-              onClick={() => setLb(rowItem.lbIndex)}
-            >
-              <span>{rowItem.name}</span>
-              <span className="bkm-dim">{rowItem.meta}</span>
-              <span className="bkm-dim">{rowItem.year}</span>
-              <span className="bkm-arrow">
-                <Arrow />
-              </span>
-            </button>
-          ))}
-        </div>
+
+        {certRows.length > 0 && (
+          <div className="bkm-group">
+            <div className="bkm-ghead bkm-mono">
+              <span>( 02 · Certifications )</span>
+              <span>{certRows.length} credentials</span>
+            </div>
+            <div className="bkm-thead" aria-hidden="true">
+              <span>Course</span>
+              <span>Issuer</span>
+              <span>Issued</span>
+              <span />
+            </div>
+            <div role="list">
+              {certRows.map((rowItem) => (
+                <button
+                  key={rowItem.name}
+                  type="button"
+                  role="listitem"
+                  className="bkm-row"
+                  data-cursor="Open"
+                  onClick={() => openLightbox(rowItem.lbIndex)}
+                >
+                  <span>{rowItem.name}</span>
+                  <span className="bkm-dim">{rowItem.meta}</span>
+                  <span className="bkm-dim">{rowItem.year}</span>
+                  <span className="bkm-arrow">
+                    <Arrow />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 4 · archive */}
@@ -1322,7 +1376,7 @@ export default function PortfolioTemplate({
                   type="button"
                   aria-label={"Show " + wallItems[k].title}
                   data-cursor="Show"
-                  style={{ ...bg(wallItems[k].key), right: "calc(50% + min(31.5vh, 41vw) * .75 + " + (5 + j * 13) + "vw)" }}
+                  style={{ ...bg(wallItems[k].key), right: "calc(50% + min(30vh, 40vw) * .6 + " + (4 + j * 11) + "vw)" }}
                   onClick={() => setFocus(k)}
                   tabIndex={mode === "preview" ? 0 : -1}
                 />
@@ -1333,7 +1387,7 @@ export default function PortfolioTemplate({
                   type="button"
                   aria-label={"Show " + wallItems[k].title}
                   data-cursor="Show"
-                  style={{ ...bg(wallItems[k].key), left: "calc(50% + min(31.5vh, 41vw) * .75 + " + (5 + j * 13) + "vw)" }}
+                  style={{ ...bg(wallItems[k].key), left: "calc(50% + min(30vh, 40vw) * .6 + " + (4 + j * 11) + "vw)" }}
                   onClick={() => setFocus(k)}
                   tabIndex={mode === "preview" ? 0 : -1}
                 />
@@ -1345,7 +1399,7 @@ export default function PortfolioTemplate({
               style={bg(focusedItem.key)}
               aria-label={"Open " + focusedItem.title + " full size"}
               data-cursor="Open"
-              onClick={() => setLb(safeFocus)}
+              onClick={() => openLightbox(safeFocus)}
             />
             <span className="bkm-pvcap bkm-mono">{focusedItem.title} · scroll for the wall</span>
           </div>
@@ -1365,10 +1419,10 @@ export default function PortfolioTemplate({
           <br />
           to build?
         </h2>
-        <button type="button" className="bkm-fan" data-cursor="Fan out" aria-label="Open featured project cards" onClick={() => setLb(0)}>
-          <i style={{ ...bg(fanKeys[0]), "--r": "-7deg" } as CSSProperties} />
-          <i style={{ ...bg(fanKeys[1]), "--r": "6deg" } as CSSProperties} />
-          <i style={{ ...bg(fanKeys[2]), "--r": "-1deg" } as CSSProperties} />
+        <button type="button" className="bkm-fan" data-cursor="Fan out" aria-label="Open featured project cards" onClick={() => openLightbox(0)}>
+          <i style={{ ...bg(fanKeys[0]), "--r": "-11deg" } as CSSProperties} />
+          <i style={{ ...bg(fanKeys[1]), "--r": "9deg" } as CSSProperties} />
+          <i style={{ ...bg(fanKeys[2]), "--r": "-2deg" } as CSSProperties} />
           <img src={STICKERS.s2} alt="" width={196} height={300} />
         </button>
         <p className="bkm-sub">
@@ -1376,10 +1430,7 @@ export default function PortfolioTemplate({
         </p>
         <div className="bkm-ctas">
           <ActionEl a={primaryAction} className="bkm-pill bkm-cta" cursor="Let's go">
-            <span>
-              {primaryAction.label}
-              <Arrow />
-            </span>
+            <span>{primaryAction.label}</span>
           </ActionEl>
           <button type="button" className="bkm-pill bkm-cta bkm-ghost" data-magnet="" data-cursor="Copy" onClick={copyEmail}>
             <span>{email}</span>
@@ -1409,18 +1460,21 @@ export default function PortfolioTemplate({
 
       {activeLb && (
         <div className="bkm-lb" role="dialog" aria-modal="true" aria-label={activeLb.title} onClick={() => setLb(-1)}>
+          <button type="button" className="bkm-lbbtn bkm-lbclose" aria-label="Close modal" onClick={() => setLb(-1)}>
+            ×
+          </button>
           <figure onClick={(e) => e.stopPropagation()}>
-            <img key={lb} src={activeLb.src} alt={activeLb.title} width={520} height={520} />
-            {(activeLb.summary || activeLb.href) && (
-              <div className="bkm-lbinfo">
-                {activeLb.summary && <p>{activeLb.summary}</p>}
-                {activeLb.href && (
-                  <a className="bkm-lbext bkm-mono" href={activeLb.href} target="_blank" rel="noreferrer">
-                    View on GitHub ↗
-                  </a>
-                )}
-              </div>
-            )}
+            <img key={lb} src={activeLb.src} alt={activeLb.title} width={460} height={460} />
+            <div className="bkm-lbinfo">
+              <h3 className="bkm-lbtitle">{activeLb.title}</h3>
+              {activeLb.subtitle && <div className="bkm-lbsub bkm-mono">{activeLb.subtitle}</div>}
+              {activeLb.summary && <p className="bkm-lbdesc">{activeLb.summary}</p>}
+              {activeLb.href && (
+                <a className="bkm-lbext bkm-mono" href={activeLb.href} target="_blank" rel="noreferrer">
+                  View on GitHub ↗
+                </a>
+              )}
+            </div>
             <figcaption>
               <button
                 type="button"
@@ -1431,13 +1485,10 @@ export default function PortfolioTemplate({
                 ←
               </button>
               <span className="bkm-mono">
-                {activeLb.title} · {lb + 1}/{lightboxItems.length}
+                {lb + 1} / {lightboxItems.length}
               </span>
               <button type="button" className="bkm-lbbtn" aria-label="Next" onClick={() => setLb((i) => (i + 1) % lightboxItems.length)}>
                 →
-              </button>
-              <button type="button" className="bkm-lbbtn" aria-label="Close" onClick={() => setLb(-1)}>
-                ×
               </button>
             </figcaption>
           </figure>
