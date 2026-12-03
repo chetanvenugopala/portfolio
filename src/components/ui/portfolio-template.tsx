@@ -11,6 +11,7 @@ import {
 } from "react"
 import { FONTS, STICKERS } from "./bunkum-assets"
 import { CARD_ART, CARTON_ART, PROJECT_ART, certCardUri } from "./bunkum-art"
+import ContactModal from "./ContactModal"
 
 /* ------------------------------------------------------------------ types */
 
@@ -324,8 +325,10 @@ const CSS =
   ".bkm-badge{flex:none;width:48px;padding:0;justify-content:center}" +
   ".bkm-badge svg{width:30px;height:30px;animation:bkm-turn 9s linear infinite}" +
   "@keyframes bkm-turn{to{transform:rotate(360deg)}}" +
+  "@keyframes bkm-scribble{to{stroke-dashoffset:-26}}" +
   /* hero */
   ".bkm-track{position:relative}" +
+  ".bkm-panel,.bkm-index,.bkm-foot{contain:layout paint style}" +
   ".bkm-stage{position:sticky;top:0;overflow:hidden}" +
   ".bkm-word{position:absolute;left:18px;right:18px;top:clamp(76px,9.3vh,96px)}" +
   ".bkm-word svg{display:block;width:100%;height:auto;overflow:visible}" +
@@ -450,6 +453,20 @@ const CSS =
   ".bkm-lbbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(246,241,227,.6);background:rgba(12,12,16,.5);color:var(--paper);cursor:pointer;font:inherit;font-size:18px;transition:border-color .2s,background .2s}" +
   ".bkm-lbbtn:hover{border-color:var(--paper);background:rgba(246,241,227,.12)}" +
   ".bkm-lbbtn:focus-visible{outline:2px solid var(--pill-bg);outline-offset:3px}" +
+  ".bkm-contact{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:20px;background:rgba(12,12,16,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:bkm-fade .24s both}" +
+  ".bkm-contactcard{position:relative;width:min(520px,100%);padding:clamp(24px,5vw,42px);border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.42);animation:bkm-pop .38s cubic-bezier(.2,1.4,.4,1) both}" +
+  ".bkm-contactcard h3{margin:0 0 8px;font-size:clamp(30px,5vw,46px);line-height:.95;letter-spacing:-.04em}" +
+  ".bkm-contactcard p{margin:0 0 22px;max-width:42ch;font-size:15px;line-height:1.5;opacity:.72}" +
+  ".bkm-contactform{display:grid;gap:10px;margin-bottom:18px}" +
+  ".bkm-contactform input,.bkm-contactform textarea{width:100%;padding:12px 14px;border:1px solid rgba(12,12,16,.18);border-radius:12px;background:rgba(12,12,16,.05);color:var(--ink);font:inherit;font-size:14px;outline:none}" +
+  ".bkm-contactform textarea{min-height:92px;resize:vertical}" +
+  ".bkm-contactform input:focus,.bkm-contactform textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(12,12,16,.1)}" +
+  ".bkm-contactsubmit{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;cursor:pointer;transition:transform .2s,background .2s}" +
+  ".bkm-contactsubmit:hover{transform:translateY(-2px);background:var(--deep)}" +
+  ".bkm-contactlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+  ".bkm-contactlink{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 15px;border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-size:13px;font-weight:800;text-decoration:none;transition:transform .2s,background .2s}" +
+  ".bkm-contactlink:hover{transform:translateY(-2px);background:var(--deep)}" +
+  ".bkm-contactclose{position:absolute;top:14px;right:14px;background:transparent;color:var(--ink);border-color:rgba(12,12,16,.35)}" +
   /* toast + context label */
   ".bkm-toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,calc(100% + 48px));padding:12px 18px;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);font-weight:800;font-size:14px;transition:transform .5s cubic-bezier(.2,1.5,.4,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}" +
   ".bkm-toast[data-on]{transform:translate(-50%,0)}" +
@@ -526,6 +543,7 @@ export default function PortfolioTemplate({
   const [mode, setMode] = useState("preview")
   const [focus, setFocus] = useState(0)
   const [toast, setToast] = useState({ text: "", on: false })
+  const [contactOpen, setContactOpen] = useState(false)
   const toastTimer = useRef(0)
   const boxIdleTimer = useRef(0)
 
@@ -569,10 +587,23 @@ export default function PortfolioTemplate({
         src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#101014"/></linearGradient></defs><rect width="360" height="360" rx="32" fill="url(#g)"/><circle cx="288" cy="70" r="92" fill="#fff" opacity=".08"/><circle cx="54" cy="324" r="116" fill="#fff" opacity=".06"/><text x="28" y="74" fill="#fff" opacity=".72" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">TOOLKIT / 2026</text><text x="28" y="210" fill="#fff" font-family="Arial,sans-serif" font-size="${tool.length > 9 ? 34 : 42}" font-weight="700">${tool}</text><rect x="28" y="244" width="70" height="70" rx="20" fill="#fff" opacity=".16"/><text x="63" y="291" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="700">${mark}</text><text x="116" y="286" fill="#fff" opacity=".86" font-family="Arial,sans-serif" font-size="16">${category.split(" · ")[0]}</text></svg>`)}`,
         summary: `${tool} is part of the AI and developer-tools landscape I’m exploring alongside my project work.`,
       } as WallItem)),
+      ...links.map((link, index) => {
+        const label = link.label || "Social link"
+        const mark = label.slice(0, 2).toUpperCase()
+        const color = label.toLowerCase().includes("linkedin") ? "#0a66c2" : label.toLowerCase().includes("reddit") ? "#ff4500" : "#24292f"
+        return {
+          key: "social_" + index + "_" + label.toLowerCase().replace(/[^a-z0-9]/g, ""),
+          title: label,
+          subtitle: "Connect · Social profile",
+          src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" rx="32" fill="${color}"/><circle cx="300" cy="58" r="96" fill="#fff" opacity=".12"/><text x="28" y="76" fill="#fff" opacity=".74" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">CONNECT / 2026</text><text x="28" y="218" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700">${label}</text><rect x="28" y="250" width="66" height="66" rx="18" fill="#fff" opacity=".18"/><text x="61" y="294" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">${mark}</text></svg>`)}`,
+          summary: `Connect with Chetan on ${label}.`,
+          href: link.href,
+        }
+      }),
     ]
     for (const c of cards) items.push(c)
-    return items.slice(0, 24)
-  }, [projects])
+    return items
+  }, [projects, links])
 
   const projectRows = useMemo(
     () =>
@@ -628,6 +659,8 @@ export default function PortfolioTemplate({
     imgs: [] as El[],
     fine: false,
     still: false,
+    lowPower: false,
+    frameInterval: 16.67,
     ready: false,
     top: 0,
     left: 0,
@@ -709,6 +742,12 @@ export default function PortfolioTemplate({
     const sync = () => {
       s.current.still = rm.matches
       s.current.fine = fp.matches
+      const nav = window.navigator as Navigator & { deviceMemory?: number }
+      s.current.lowPower = (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2)
+      const display = window.screen as Screen & { frameRate?: number }
+      const refresh = display.frameRate && display.frameRate > 0 ? display.frameRate : 0
+      // Unknown refresh rate means no cap: requestAnimationFrame will follow the display natively.
+      s.current.frameInterval = s.current.lowPower ? 33.33 : refresh > 0 ? 1000 / refresh : 0
       schedule()
     }
     sync()
@@ -727,6 +766,10 @@ export default function PortfolioTemplate({
     const root = rootRef.current
     if (!root || !st.H) return
     const dt = st.last ? Math.min(64, now - st.last) : 16
+    if (st.last && st.frameInterval > 0 && dt < st.frameInterval - 0.5) {
+      schedule()
+      return
+    }
     st.last = now
     st.clock += dt / 1000
     const rect = root.getBoundingClientRect()
@@ -1132,9 +1175,13 @@ export default function PortfolioTemplate({
     const st = s.current
     const root = rootRef.current
     if (!root) return
+    st.mode = "grid"
+    st.lastP = 1
+    setMode("grid")
     const travel = Math.max(0, (st.len.archive || window.innerHeight * TRACK.archive) - st.H)
-    const y = window.scrollY + root.getBoundingClientRect().top + (st.off.archive || 0) + travel * 0.1
+    const y = window.scrollY + root.getBoundingClientRect().top + (st.off.archive || 0) + travel * 0.2
     window.scrollTo({ top: y, behavior: st.still ? "auto" : "smooth" })
+    schedule()
   }
   const showFeatured = () => jump("archive")
   const stepFocus = (delta: number) => setFocus((i) => (i + delta + wallItems.length) % wallItems.length)
@@ -1142,6 +1189,20 @@ export default function PortfolioTemplate({
     const done = () => say("Copied. Looking forward to connecting!")
     if (navigator.clipboard) navigator.clipboard.writeText(email).then(done, () => say(email))
     else say(email)
+  }
+  const openContact = () => setContactOpen(true)
+  const submitContact = (ev: React.FormEvent<HTMLFormElement>) => {
+    ev.preventDefault()
+    const data = new FormData(ev.currentTarget)
+    const subject = String(data.get("subject") || "Portfolio contact")
+    const message = [
+      "Name: " + String(data.get("name") || ""),
+      "Email: " + String(data.get("contactEmail") || ""),
+      "",
+      String(data.get("message") || ""),
+    ].join("\n")
+    window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message)
+    setContactOpen(false)
   }
   const rotate = () => {
     const n = nextTheme(theme)
@@ -1167,9 +1228,10 @@ export default function PortfolioTemplate({
   const rootStyle = { ...vars, ...style } as CSSProperties
   const stage = { height } as CSSProperties
 
-  const row = (n: number, from: number) => Array.from({ length: n }, (_, j) => (from + j * 5) % wallItems.length)
-  const safeFocus = focus % wallItems.length
-  const focusedItem = wallItems[safeFocus] || wallItems[0]
+  const projectFrames = wallItems.slice(0, Math.max(1, projects.length * 3))
+  const row = (n: number, from: number) => Array.from({ length: n }, (_, j) => (from + j * 5) % projectFrames.length)
+  const safeFocus = focus % projectFrames.length
+  const focusedItem = projectFrames[safeFocus] || projectFrames[0]
 
   const primaryLink = links[0] || { label: "GitHub", href: "https://github.com/chetanvenugopala" }
   const primaryAction: Action = { label: `Open ${primaryLink.label} ↗`, href: primaryLink.href }
@@ -1466,9 +1528,9 @@ export default function PortfolioTemplate({
                 <button
                   key={"l" + j}
                   type="button"
-                  aria-label={"Show " + wallItems[k].title}
+                  aria-label={"Show " + projectFrames[k].title}
                   data-cursor="Show"
-                  style={{ ...bg(wallItems[k].key), right: "calc(50% + min(30vh, 40vw) * .6 + " + (4 + j * 11) + "vw)" }}
+                  style={{ ...bg(projectFrames[k].key), right: "calc(50% + min(30vh, 40vw) * .6 + " + (4 + j * 11) + "vw)" }}
                   onClick={() => setFocus(k)}
                   tabIndex={mode === "preview" ? 0 : -1}
                 />
@@ -1477,9 +1539,9 @@ export default function PortfolioTemplate({
                 <button
                   key={"r" + j}
                   type="button"
-                  aria-label={"Show " + wallItems[k].title}
+                  aria-label={"Show " + projectFrames[k].title}
                   data-cursor="Show"
-                  style={{ ...bg(wallItems[k].key), left: "calc(50% + min(30vh, 40vw) * .6 + " + (4 + j * 11) + "vw)" }}
+                  style={{ ...bg(projectFrames[k].key), left: "calc(50% + min(30vh, 40vw) * .6 + " + (4 + j * 11) + "vw)" }}
                   onClick={() => setFocus(k)}
                   tabIndex={mode === "preview" ? 0 : -1}
                 />
@@ -1528,9 +1590,9 @@ export default function PortfolioTemplate({
           {letter ? letter.split("\n\n").slice(-1)[0] : "Always learning, building and exploring new ideas in software, AI and connected technology."}
         </p>
         <div className="bkm-ctas">
-          <ActionEl a={primaryAction} className="bkm-pill bkm-cta" cursor="Let's go">
-            <span>{primaryAction.label}</span>
-          </ActionEl>
+          <button type="button" className="bkm-pill bkm-cta" data-magnet="" data-cursor="Contact" onClick={openContact}>
+            <span>Contact me <span aria-hidden="true">↗</span></span>
+          </button>
           <button type="button" className="bkm-pill bkm-cta bkm-ghost" data-magnet="" data-cursor="Copy" onClick={copyEmail}>
             <span>{email}</span>
           </button>
@@ -1593,6 +1655,8 @@ export default function PortfolioTemplate({
           </figure>
         </div>
       )}
+
+      {contactOpen && <ContactModal email={email} links={links} onClose={() => setContactOpen(false)} onCopy={copyEmail} onSubmit={submitContact} />}
 
       <div className="bkm-toast" data-on={toast.on ? "" : undefined} role="status" aria-live="polite">
         {toast.text}
