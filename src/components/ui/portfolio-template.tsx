@@ -338,7 +338,8 @@ const CSS =
   ".bkm-sigfix path,.bkm-sig path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}" +
   ".bkm-copy{position:absolute;right:18px;bottom:18px;max-width:320px;margin:0;text-align:right;font-size:14px;line-height:1.35;font-weight:700;color:var(--butter);z-index:4}" +
   /* the carton */
-  ".bkm-box{position:absolute;left:50%;top:53%;--s:clamp(104px,13.6vw,206px);width:var(--s);height:calc(var(--s) * 1.86);margin:calc(var(--s) * -.93) 0 0 calc(var(--s) * -.5);perspective:1100px;pointer-events:none;z-index:3}" +
+  ".bkm-box{position:absolute;left:50%;top:53%;--s:clamp(104px,13.6vw,206px);width:var(--s);height:calc(var(--s) * 1.86);margin:calc(var(--s) * -.93) 0 0 calc(var(--s) * -.5);perspective:1100px;pointer-events:auto;touch-action:none;cursor:grab;z-index:3}" +
+  ".bkm-box[data-dragging]{cursor:grabbing}" +
   ".bkm-pose,.bkm-look,.bkm-spin,.bkm-body{position:absolute;inset:0;transform-style:preserve-3d}" +
   ".bkm-pose{transform:rotateX(14deg) rotateY(-8deg)}" +
   ".bkm-body{transform:rotateX(-30deg) rotateY(140deg)}" +
@@ -400,6 +401,14 @@ const CSS =
   ".bkm-pvcap{position:absolute;left:50%;bottom:clamp(18px,4.5vh,42px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 16px;border-radius:999px;background:var(--paper);color:var(--ink);white-space:nowrap;font-weight:700;z-index:4}" +
   ".bkm-count{position:absolute;right:18px;bottom:18px;z-index:4;color:var(--paper)}" +
   ".bkm-archtitle{position:absolute;left:18px;bottom:16px;z-index:4;color:var(--paper);font-weight:800;font-size:15px;margin:0}" +
+  ".bkm-pvcontrols{position:absolute;left:50%;bottom:clamp(68px,10vh,104px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:5;white-space:nowrap}" +
+  ".bkm-archcontrol{min-height:44px;padding:0 14px;border:1px solid rgba(246,241,227,.35);border-radius:999px;background:rgba(12,12,16,.76);color:var(--paper);font:inherit;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);transition:background .2s,transform .2s}" +
+  ".bkm-archcontrol:hover{background:rgba(246,241,227,.14);transform:translateY(-2px)}" +
+  ".bkm-archcontrol:focus-visible{outline:2px solid var(--pill-bg);outline-offset:3px}" +
+  ".bkm-archcontrol-primary{background:var(--pill-bg);color:var(--pill-fg);border-color:transparent}" +
+  ".bkm-gridback{position:absolute;left:50%;bottom:clamp(68px,10vh,104px);z-index:5;transform:translateX(-50%)}" +
+  ".bkm-arch[data-mode=grid] .bkm-pvcontrols{display:none}.bkm-arch[data-mode=preview] .bkm-gridback{display:none}" +
+  ".bkm-cell{touch-action:pan-y}" +
   /* footer */
   ".bkm-foot{position:relative;z-index:4;padding:clamp(96px,13vh,136px) 18px 24px;color:var(--butter)}" +
   ".bkm-big{margin:0;font-weight:800;font-size:clamp(48px,8.8vw,150px);line-height:.86;letter-spacing:-.05em;color:var(--butter)}" +
@@ -453,7 +462,7 @@ const CSS =
   ".bkm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   /* small screens */
   "@media (max-width:900px){.bkm-fan{display:none}.bkm-cols{grid-template-columns:1fr 1fr}.bkm-about{grid-column:1/-1}}" +
-  "@media (max-width:640px){.bkm-nav{gap:5px;padding:10px 10px 0}.bkm-pill{height:38px;padding:0 10px 0 12px;font-size:14px}.bkm-brand small{display:none}.bkm-badge{width:38px}.bkm-badge svg{width:24px;height:24px}.bkm-word{left:10px;right:10px;top:62px}.bkm-copy{display:none}.bkm-cols{grid-template-columns:1fr}.bkm-thead,.bkm-row{grid-template-columns:1fr 90px 20px;padding:8px 6px}.bkm-thead>span:nth-child(2),.bkm-row>span:nth-child(2){display:none}.bkm-legal{flex-direction:column;align-items:flex-start}.bkm-star{display:none}.bkm-pvrow button{width:38px;margin-top:-19px}}" +
+  "@media (max-width:640px){.bkm-nav{gap:5px;padding:10px 10px 0}.bkm-pill{height:38px;padding:0 10px 0 12px;font-size:14px}.bkm-brand small{display:none}.bkm-badge{width:38px}.bkm-badge svg{width:24px;height:24px}.bkm-word{left:10px;right:10px;top:62px}.bkm-copy{display:none}.bkm-box{top:62%}.bkm-cols{grid-template-columns:1fr}.bkm-thead,.bkm-row{grid-template-columns:1fr 90px 20px;padding:8px 6px}.bkm-thead>span:nth-child(2),.bkm-row>span:nth-child(2){display:none}.bkm-legal{flex-direction:column;align-items:flex-start}.bkm-star{display:none}.bkm-pvrow button{width:38px;margin-top:-19px}.bkm-pvcontrols{width:calc(100% - 28px);justify-content:center;gap:6px}.bkm-archcontrol{min-height:48px;padding:0 11px;font-size:12px}.bkm-pvcap{max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}.bkm-lb{padding:16px}.bkm-lb figure{max-width:100%;max-height:calc(100svh - 32px)}.bkm-lb img{width:min(78vw,34svh);max-height:34svh}.bkm-lbclose{top:10px;right:10px}}" +
   "@media (prefers-reduced-motion:reduce){.bkm-root *{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}"
 
 /* ------------------------------------------------------------- helpers */
@@ -518,8 +527,9 @@ export default function PortfolioTemplate({
   const [focus, setFocus] = useState(0)
   const [toast, setToast] = useState({ text: "", on: false })
   const toastTimer = useRef(0)
+  const boxIdleTimer = useRef(0)
 
-  // Build the 18-item Archive wall from bespoke project artwork + stack/credential cards.
+  // Build an interactive Archive of project frames, development tools and credentials.
   const wallItems: WallItem[] = useMemo(() => {
     const items: WallItem[] = []
     const frameLabels = ["Overview", "Interface", "Architecture"]
@@ -545,9 +555,23 @@ export default function PortfolioTemplate({
       { key: "c_arduino", title: "Arduino & IoT Sensors", subtitle: "ClassVitals · C++", src: CARD_ART.arduino, summary: "RFID occupancy gating and live environmental monitoring." },
       { key: "c_claude", title: "Claude Academy", subtitle: "Anthropic · Nov 2026", src: CARD_ART.claude, summary: "Claude 101 & AI Capabilities and Limitations." },
       { key: "c_saylor", title: "Computer Architecture & SWE", subtitle: "Saylor University · Jun 2026", src: CARD_ART.saylor, summary: "Foundations in computer architecture and software engineering." },
+      ...[
+        ["Codex", "OpenAI · AI coding agent", "CX", "#111827"],
+        ["Claude", "Anthropic · AI assistant", "CL", "#c66b45"],
+        ["Claude Code", "Anthropic · Coding assistant", "CC", "#a34f34"],
+        ["Vercel", "Deployment · Web platform", "V", "#171717"],
+        ["GitHub", "Code hosting · Collaboration", "GH", "#24292f"],
+        ["Gemini", "Google · AI assistant", "G", "#527cf5"],
+      ].map(([tool, category, mark, color]) => ({
+        key: "tool_" + tool.toLowerCase().replace(/[^a-z0-9]/g, ""),
+        title: tool,
+        subtitle: category,
+        src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#101014"/></linearGradient></defs><rect width="360" height="360" rx="32" fill="url(#g)"/><circle cx="288" cy="70" r="92" fill="#fff" opacity=".08"/><circle cx="54" cy="324" r="116" fill="#fff" opacity=".06"/><text x="28" y="74" fill="#fff" opacity=".72" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">TOOLKIT / 2026</text><text x="28" y="210" fill="#fff" font-family="Arial,sans-serif" font-size="${tool.length > 9 ? 34 : 42}" font-weight="700">${tool}</text><rect x="28" y="244" width="70" height="70" rx="20" fill="#fff" opacity=".16"/><text x="63" y="291" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="700">${mark}</text><text x="116" y="286" fill="#fff" opacity=".86" font-family="Arial,sans-serif" font-size="16">${category.split(" · ")[0]}</text></svg>`)}`,
+        summary: `${tool} is part of the AI and developer-tools landscape I’m exploring alongside my project work.`,
+      } as WallItem)),
     ]
     for (const c of cards) items.push(c)
-    return items.slice(0, 18)
+    return items.slice(0, 24)
   }, [projects])
 
   const projectRows = useMemo(
@@ -618,6 +642,12 @@ export default function PortfolioTemplate({
     rx: 0,
     ry: 0,
     spin: 0,
+    boxPointer: -1,
+    boxStartX: 0,
+    boxStartY: 0,
+    boxOriginRx: 0,
+    boxOriginRy: 0,
+    boxInteracted: false,
     ga: 0.12,
     gw: 0,
     pokes: 0,
@@ -752,7 +782,7 @@ export default function PortfolioTemplate({
         "translate(" + f(cellMid(3)) + " " + f(kb + st.hy + st.fy) + ") rotate(" + f((st.ga * 180) / Math.PI + st.fr) + ")",
       )
       // the carton turns to look at the pointer and idles round about Y
-      if (!st.still) {
+      if (!st.still && !st.boxInteracted && st.boxPointer < 0) {
         const look =
           pointing && heroUp
             ? lookAt((st.px - st.left - W / 2) / (W / 2), (st.py - stageTopAt(at("hero"), st.len.hero, H) - H / 2) / (H / 2))
@@ -803,6 +833,7 @@ export default function PortfolioTemplate({
             if (item) put(st.imgs[k], "backgroundImage", "var(--bk-" + item.key + ")")
             put(st.imgs[k], "aspectRatio", SHAPES[(kind + lr + 6) % SHAPES.length])
             cell.setAttribute("data-k", String(kind))
+            cell.setAttribute("aria-label", "Open " + (item?.title || "archive frame"))
           }
         }
       const total = Math.max(1, wall.length)
@@ -978,6 +1009,58 @@ export default function PortfolioTemplate({
     }
   }
 
+  // ---- rotate the carton through a full turn with pointer or keyboard input
+  const boxDown = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    if (!ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0)) return
+    ev.preventDefault()
+    const st = s.current
+    st.boxPointer = ev.pointerId
+    st.boxStartX = ev.clientX
+    st.boxStartY = ev.clientY
+    st.boxOriginRx = st.rx
+    st.boxOriginRy = st.ry
+    ev.currentTarget.setAttribute("data-dragging", "")
+    ev.currentTarget.setPointerCapture(ev.pointerId)
+  }
+  const boxMove = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    const st = s.current
+    if (st.boxPointer !== ev.pointerId) return
+    st.boxInteracted = true
+    st.rx = st.boxOriginRx - (ev.clientY - st.boxStartY) * 0.7
+    st.ry = st.boxOriginRy + (ev.clientX - st.boxStartX) * 0.7
+    schedule()
+  }
+  const boxUp = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    const st = s.current
+    if (st.boxPointer !== ev.pointerId) return
+    st.boxPointer = -1
+    ev.currentTarget.removeAttribute("data-dragging")
+    window.clearTimeout(boxIdleTimer.current)
+    boxIdleTimer.current = window.setTimeout(() => {
+      s.current.boxInteracted = false
+      schedule()
+    }, 180)
+  }
+  const boxKey = (ev: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = ev.shiftKey ? 24 : 8
+    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home"].includes(ev.key)) return
+    ev.preventDefault()
+    s.current.boxInteracted = true
+    if (ev.key === "Home") {
+      s.current.rx = 0
+      s.current.ry = 0
+    } else {
+      s.current.rx += ev.key === "ArrowUp" ? step : ev.key === "ArrowDown" ? -step : 0
+      s.current.ry += ev.key === "ArrowRight" ? step : ev.key === "ArrowLeft" ? -step : 0
+    }
+    window.clearTimeout(boxIdleTimer.current)
+    boxIdleTimer.current = window.setTimeout(() => {
+      s.current.boxInteracted = false
+      schedule()
+    }, 180)
+    schedule()
+  }
+
   // ---- the archive grid: drag to pan
   const gridDown = (ev: ReactPointerEvent<HTMLDivElement>) => {
     if (ev.pointerType !== "mouse" || ev.button !== 0) return
@@ -1005,10 +1088,9 @@ export default function PortfolioTemplate({
   }
   const openCell = (ev: { currentTarget: Element }) => {
     if (s.current.dragging) return
-    const k = Number(ev.currentTarget.getAttribute("data-k") || 0)
-    setFocus(k % wallItems.length)
-    s.current.mode = "preview"
-    setMode("preview")
+    const k = Number(ev.currentTarget.getAttribute("data-k") || 0) % wallItems.length
+    setFocus(k)
+    openLightbox(k)
   }
 
   // ---- Gerald: poke him and he swings; poke him five times and he lets go
@@ -1046,6 +1128,16 @@ export default function PortfolioTemplate({
     const y = window.scrollY + root.getBoundingClientRect().top + (st.off[k] || 0)
     window.scrollTo({ top: y, behavior: st.still ? "auto" : "smooth" })
   }
+  const browseArchive = () => {
+    const st = s.current
+    const root = rootRef.current
+    if (!root) return
+    const travel = Math.max(0, (st.len.archive || window.innerHeight * TRACK.archive) - st.H)
+    const y = window.scrollY + root.getBoundingClientRect().top + (st.off.archive || 0) + travel * 0.1
+    window.scrollTo({ top: y, behavior: st.still ? "auto" : "smooth" })
+  }
+  const showFeatured = () => jump("archive")
+  const stepFocus = (delta: number) => setFocus((i) => (i + delta + wallItems.length) % wallItems.length)
   const copyEmail = () => {
     const done = () => say("Copied. Looking forward to connecting!")
     if (navigator.clipboard) navigator.clipboard.writeText(email).then(done, () => say(email))
@@ -1193,7 +1285,7 @@ export default function PortfolioTemplate({
             </svg>
           </div>
 
-          <div className="bkm-box" aria-hidden="true">
+          <div ref={reg("box")} className="bkm-box" role="group" tabIndex={0} aria-label="Interactive project pack. Drag to rotate it; use arrow keys to rotate it." onPointerDown={boxDown} onPointerMove={boxMove} onPointerUp={boxUp} onPointerCancel={boxUp} onKeyDown={boxKey}>
             <div className="bkm-pose">
               <div ref={reg("look")} className="bkm-look">
                 <div ref={reg("spin")} className="bkm-spin">
@@ -1361,7 +1453,7 @@ export default function PortfolioTemplate({
                 data-k="0"
                 data-cursor="Look closer"
                 tabIndex={mode === "grid" && k % 9 === 4 && k < 80 ? 0 : -1}
-                aria-label="Open this archive frame"
+                aria-label="Open archive frame"
                 onClick={openCell}
               >
                 <i />
@@ -1401,8 +1493,15 @@ export default function PortfolioTemplate({
               data-cursor="Open"
               onClick={() => openLightbox(safeFocus)}
             />
-            <span className="bkm-pvcap bkm-mono">{focusedItem.title} · scroll for the wall</span>
+            <span className="bkm-pvcap bkm-mono">{focusedItem.title}</span>
+            <div className="bkm-pvcontrols" aria-label="Archive controls">
+              <button type="button" className="bkm-archcontrol" aria-label="Previous frame" onClick={() => stepFocus(-1)}>←</button>
+              <button type="button" className="bkm-archcontrol" onClick={() => openLightbox(safeFocus)}>Open frame</button>
+              <button type="button" className="bkm-archcontrol" aria-label="Next frame" onClick={() => stepFocus(1)}>→</button>
+              <button type="button" className="bkm-archcontrol bkm-archcontrol-primary" onClick={browseArchive}>Explore all</button>
+            </div>
           </div>
+          <button type="button" className="bkm-archcontrol bkm-gridback" onClick={showFeatured}>← Featured frame</button>
           <h2 id="bkm-archive" className="bkm-archtitle">
             Archive
           </h2>
