@@ -1201,7 +1201,8 @@ export default function PortfolioTemplate({
       "",
       String(data.get("message") || ""),
     ].join("\n")
-    window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message)
+    const mailto = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message)
+    window.location.href = mailto
     setContactOpen(false)
   }
   const rotate = () => {
