@@ -12,6 +12,16 @@ import {
 import { FONTS, STICKERS } from "./bunkum-assets"
 import { CARD_ART, CARTON_ART, PROJECT_ART, certCardUri } from "./bunkum-art"
 import ContactModal from "./ContactModal"
+import gta6Cover from "../../assets/game-covers/gta6.jpg"
+import rdr2Cover from "../../assets/game-covers/rdr2.jpg"
+import gta5Cover from "../../assets/game-covers/gta5.jpg"
+import cyberpunkCover from "../../assets/game-covers/cyberpunk2077.jpg"
+import re2Cover from "../../assets/game-covers/re2.jpg"
+import sekiroCover from "../../assets/game-covers/sekiro.jpg"
+import itTakesTwoCover from "../../assets/game-covers/ittakestwo.jpg"
+import spiderman2Cover from "../../assets/game-covers/spiderman2.jpg"
+import tlou2Cover from "../../assets/game-covers/tlou2.jpg"
+import alanWake2Cover from "../../assets/game-covers/alanwake2.jpg"
 
 /* ------------------------------------------------------------------ types */
 
@@ -51,6 +61,7 @@ export type PortfolioProject = {
 
 export type PortfolioTool = { name: string; mark: string; bg: string; fg: string; note?: string }
 export type PortfolioEducation = { title: string; place?: string; period?: string; circled?: boolean }
+export type PortfolioExperience = { title: string; company?: string; period?: string; description: string }
 export type PortfolioCertification = { title: string; issuer?: string; issued?: string; expires?: string }
 export type PortfolioLanguage = { name: string; level: string; value: number }
 export type PortfolioFact = { doodle: PortfolioDoodle; text: string }
@@ -80,6 +91,7 @@ export type PortfolioTemplateProps = {
   bio?: string
   educationIntro?: string
   education?: PortfolioEducation[]
+  experience?: PortfolioExperience[]
   certifications?: PortfolioCertification[]
   cvUrl?: string | null
   cvNote?: string
@@ -124,6 +136,19 @@ type LightboxItem = {
   summary?: string
   href?: string
 }
+
+const BEYOND_CODE_GAMES = [
+  { title: "Grand Theft Auto VI", cover: gta6Cover, learned: "Open worlds work best when they reward curiosity. The small details make a place feel alive." },
+  { title: "Red Dead Redemption 2", cover: rdr2Cover, learned: "Patience, atmosphere and character can carry a story as much as action can." },
+  { title: "Grand Theft Auto V", cover: gta5Cover, learned: "A strong sense of place and clear character contrast can make a huge world easy to remember." },
+  { title: "Cyberpunk 2077", cover: cyberpunkCover, learned: "Ambitious systems become meaningful when they serve the people and stories inside them." },
+  { title: "Resident Evil 2", cover: re2Cover, learned: "Tension comes from limitation: fewer resources can make every decision matter more." },
+  { title: "Sekiro: Shadows Die Twice", cover: sekiroCover, learned: "Progress often comes from changing your approach instead of forcing the same solution." },
+  { title: "It Takes Two", cover: itTakesTwoCover, learned: "Good collaboration gives both people a meaningful role and keeps the experience moving." },
+  { title: "Marvel's Spider-Man 2", cover: spiderman2Cover, learned: "Movement can be a form of storytelling when the world is designed to invite exploration." },
+  { title: "The Last of Us Part II", cover: tlou2Cover, learned: "Stories can be uncomfortable and still be worth hearing when they make you reconsider a perspective." },
+  { title: "Alan Wake II", cover: alanWake2Cover, learned: "Style, sound and structure can work together to make a game feel like a place you are dreaming through." },
+] as const
 
 // #region story
 // Pure: geometry, easing and scroll beats.
@@ -314,6 +339,7 @@ const CSS =
   ".bkm-chrome{position:sticky;top:0;height:0;z-index:50}" +
   ".bkm-nav{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;padding:18px 18px 0;pointer-events:none}" +
   ".bkm-pill{position:relative;display:flex;align-items:center;height:48px;padding:0 16px 0 18px;border:0;border-radius:51px;background:var(--pill-bg);color:var(--pill-fg);font:inherit;font-size:17px;font-weight:700;letter-spacing:-.015em;text-decoration:none;cursor:pointer;pointer-events:auto;transition:transform .55s cubic-bezier(.2,1.6,.4,1)}" +
+  ".bkm-more-tab{height:48px;padding:0 16px 0 18px}" +
   ".bkm-pill[data-near]{transition:transform .1s linear}" +
   ".bkm-pill:focus-visible,.bkm-hit:focus-visible{outline:2px solid var(--pill-bg);outline-offset:3px}" +
   ".bkm-brand{flex:2;justify-content:space-between;font-weight:800;letter-spacing:.01em}" +
@@ -363,6 +389,73 @@ const CSS =
   ".bkm-cols{display:grid;grid-template-columns:1.75fr 1fr 1fr 1.05fr;gap:clamp(24px,3vw,48px);align-items:start}" +
   ".bkm-about p{margin:0 0 1.15em;max-width:44ch;font-size:15px;line-height:1.58;font-weight:400;color:rgba(246,241,227,.86)}" +
   ".bkm-about p:first-child{font-size:clamp(17px,1.4vw,20px);line-height:1.45;font-weight:500;color:var(--paper)}" +
+  ".bkm-experience{margin-top:34px;max-width:44ch}" +
+  ".bkm-experience h3{margin:0 0 16px;color:rgba(246,241,227,.72)}" +
+  ".bkm-experience-item{padding:0 0 18px;border-bottom:1px solid rgba(246,241,227,.14)}" +
+  ".bkm-experience-item+.bkm-experience-item{padding-top:18px}" +
+  ".bkm-experience-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}" +
+  ".bkm-experience-item strong{font-size:16px;color:var(--paper)}" +
+  ".bkm-experience-item span,.bkm-experience-item small{font-size:12px;color:rgba(246,241,227,.62)}" +
+  ".bkm-experience-item>p{margin:7px 0 0!important;font-size:13px;line-height:1.5;color:rgba(246,241,227,.76)}" +
+  ".bkm-more-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,82px);margin-top:clamp(48px,8vh,86px);padding:clamp(24px,3.2vw,48px);border:1px solid rgba(246,241,227,.22);border-radius:18px;background:linear-gradient(135deg,rgba(39,49,232,.34),rgba(246,241,227,.06));animation:bkm-more-in .45s ease both}" +
+  "@keyframes bkm-more-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}" +
+  ".bkm-more-panel .bkm-mono{margin:0 0 16px;color:var(--butter)}" +
+  ".bkm-more-panel h3{max-width:16ch;margin:0;font-size:clamp(26px,3vw,44px);line-height:1.03;letter-spacing:-.03em;color:var(--paper)}" +
+  ".bkm-more-copy{align-self:end;max-width:38ch}" +
+  ".bkm-more-copy p{margin:0 0 20px;font-size:15px;line-height:1.6;color:rgba(246,241,227,.82)}" +
+  ".bkm-more-copy a{color:var(--butter);font-weight:700;text-decoration:none}" +
+  ".bkm-beyond{position:fixed;inset:0;z-index:75;overflow:auto;background:var(--ink);color:var(--paper);animation:bkm-fade .24s both}" +
+  ".bkm-beyond-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;border-bottom:1px solid rgba(246,241,227,.14);position:sticky;top:0;z-index:2;background:rgba(12,12,16,.9);backdrop-filter:blur(10px)}" +
+  ".bkm-beyond-title{margin:0;font-size:clamp(22px,3vw,36px);font-weight:800;letter-spacing:-.04em}" +
+  ".bkm-beyond-back{height:42px;padding:0 16px;border:0;border-radius:999px;background:var(--pill-bg);color:var(--pill-fg);font:inherit;font-weight:700;cursor:pointer}" +
+  ".bkm-beyond-body{padding:clamp(34px,6vw,86px) clamp(18px,5vw,72px) 70px;max-width:1240px;margin:0 auto}" +
+  ".bkm-beyond-hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(24px,6vw,90px);min-height:360px}" +
+  ".bkm-beyond-kicker{margin:0 0 16px;color:var(--butter)}" +
+  ".bkm-beyond-hero h3{margin:0;max-width:9ch;font-size:clamp(48px,8vw,112px);line-height:.84;letter-spacing:-.06em;color:var(--paper)}" +
+  ".bkm-beyond-intro{max-width:44ch;margin:24px 0 0;font-size:17px;line-height:1.55;color:rgba(246,241,227,.78)}" +
+  ".bkm-beyond-setup{max-width:70ch;margin:0 0 56px;padding:24px 0;border-top:1px solid rgba(246,241,227,.16);border-bottom:1px solid rgba(246,241,227,.16);font-size:18px;line-height:1.65;color:rgba(246,241,227,.82)}" +
+  ".bkm-beyond-setup strong{color:var(--butter)}" +
+  ".bkm-beyond-feature{margin:54px 0 80px}" +
+  ".bkm-beyond-feature-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}" +
+  ".bkm-beyond-feature-head h4{margin:0;font-size:clamp(28px,4vw,54px);letter-spacing:-.05em}" +
+  ".bkm-beyond-frame{display:grid;grid-template-columns:minmax(190px,320px) 1fr;gap:clamp(24px,5vw,70px);align-items:center;padding:clamp(20px,4vw,46px);border:1px solid rgba(246,241,227,.18);border-radius:12px;background:rgba(246,241,227,.04)}" +
+  ".bkm-beyond-frame img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}" +
+  ".bkm-beyond-frame h5{margin:0 0 16px;font-size:clamp(30px,5vw,68px);line-height:.9;letter-spacing:-.055em}" +
+  ".bkm-beyond-frame p{max-width:44ch;margin:0;font-size:18px;line-height:1.6;color:rgba(246,241,227,.78)}" +
+  ".bkm-beyond-controls{display:flex;gap:8px}" +
+  ".bkm-beyond-controls button{width:42px;height:42px;border:1px solid rgba(246,241,227,.3);border-radius:50%;background:transparent;color:var(--paper);font:inherit;font-size:20px;cursor:pointer}" +
+  ".bkm-beyond-lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:70px}" +
+  ".bkm-beyond-lesson{padding-top:18px;border-top:1px solid rgba(246,241,227,.16)}" +
+  ".bkm-beyond-lesson h5{margin:0 0 10px;font-size:18px;color:var(--paper)}" +
+  ".bkm-beyond-lesson p{margin:0;color:rgba(246,241,227,.72);line-height:1.55}" +
+  ".bkm-beyond-catalog{margin:80px 0 34px;padding-top:24px;border-top:1px solid rgba(246,241,227,.16)}" +
+  ".bkm-beyond-catalog h4{margin:0 0 18px;font-size:clamp(28px,4vw,50px);letter-spacing:-.05em}" +
+  ".bkm-beyond-catalog p{margin:0 0 14px;color:rgba(246,241,227,.7);line-height:1.6}" +
+  ".bkm-ps5{display:grid;place-items:center;min-height:360px}" +
+  ".bkm-ps5 svg{width:min(100%,460px);height:auto;overflow:visible;filter:drop-shadow(0 24px 20px rgba(0,0,0,.38))}" +
+  ".bkm-ps5 .bkm-console,.bkm-ps5 .bkm-controller{transform-box:fill-box}" +
+  "@media (prefers-reduced-motion:no-preference){.bkm-ps5 .bkm-console{transform-origin:190px 270px;animation:bkm-console-sway 8s ease-in-out infinite}.bkm-ps5 .bkm-controller{transform-origin:330px 250px;animation:bkm-controller-sway 8s ease-in-out infinite}}" +
+  "@keyframes bkm-console-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}" +
+  "@keyframes bkm-controller-sway{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(-5deg) translateY(-8px)}}" +
+  ".bkm-beyond-games{margin-top:32px}" +
+  ".bkm-beyond-page-title{margin:0;font-size:clamp(48px,8vw,112px);line-height:.84;letter-spacing:-.06em;color:var(--paper)}" +
+  ".bkm-beyond-contact h4{margin:0 0 14px;font-size:clamp(25px,3vw,42px);letter-spacing:-.04em}" +
+  ".bkm-beyond-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}" +
+  ".bkm-game-card{position:relative;display:block;width:100%;padding:0;aspect-ratio:2/3;overflow:hidden;border-radius:8px;background:#181820;border:1px solid rgba(246,241,227,.14);cursor:pointer;text-align:left;color:inherit;transition:transform .3s cubic-bezier(.2,1.4,.4,1),border-color .2s}" +
+  ".bkm-game-card:hover{transform:translateY(-5px) scale(1.025);border-color:rgba(246,241,227,.55)}" +
+  ".bkm-game-card img{width:100%;height:100%;object-fit:cover;display:block}" +
+  ".bkm-game-fallback{position:absolute;inset:0;z-index:0;display:grid;place-items:center;padding:14px;text-align:center;font-weight:800;color:var(--paper);background:linear-gradient(145deg,var(--deep),#15151c)}" +
+  ".bkm-game-card img{position:relative;z-index:1}" +
+  ".bkm-game-name{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-size:13px;font-weight:800;color:#fff}" +
+  ".bkm-beyond-teaser{margin:20px 0 0;color:rgba(246,241,227,.62);font-size:14px}" +
+  ".bkm-beyond-contact{margin-top:clamp(70px,10vw,130px);padding-top:28px;border-top:1px solid rgba(246,241,227,.16)}" +
+  ".bkm-beyond-contact p{margin:0 0 20px;color:rgba(246,241,227,.75)}" +
+  ".bkm-psn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:#003791;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 0 0 rgba(0,55,145,0);transition:transform .2s,box-shadow .2s}" +
+  ".bkm-psn:hover{transform:translateY(-2px);box-shadow:0 0 26px rgba(0,55,145,.7)}" +
+  ".bkm-game-inline{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:clamp(20px,4vw,52px);align-items:center;margin-top:28px;padding:clamp(20px,3vw,34px);border:1px solid rgba(246,241,227,.2);border-radius:12px;background:rgba(246,241,227,.05);animation:bkm-fade .24s both}" +
+  ".bkm-game-inline img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}" +
+  ".bkm-game-inline h5{margin:0 0 12px;font-size:clamp(26px,4vw,50px);line-height:.92;letter-spacing:-.05em;color:var(--paper)}" +
+  ".bkm-game-inline p{max-width:44ch;margin:0;font-size:17px;line-height:1.55;color:rgba(246,241,227,.78)}" +
   ".bkm-col h3{margin:0 0 14px;font-weight:500;color:rgba(246,241,227,.72)}" +
   ".bkm-col ul{margin:0;padding:0;list-style:none;font-size:15px;line-height:1.45;font-weight:600;color:var(--paper)}" +
   ".bkm-col li+li{margin-top:8px}" +
@@ -479,7 +572,7 @@ const CSS =
   ".bkm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   /* small screens */
   "@media (max-width:900px){.bkm-fan{display:none}.bkm-cols{grid-template-columns:1fr 1fr}.bkm-about{grid-column:1/-1}}" +
-  "@media (max-width:640px){.bkm-nav{gap:5px;padding:10px 10px 0}.bkm-pill{height:38px;padding:0 10px 0 12px;font-size:14px}.bkm-brand small{display:none}.bkm-badge{width:38px}.bkm-badge svg{width:24px;height:24px}.bkm-word{left:10px;right:10px;top:62px}.bkm-copy{display:none}.bkm-box{top:62%}.bkm-cols{grid-template-columns:1fr}.bkm-thead,.bkm-row{grid-template-columns:1fr 90px 20px;padding:8px 6px}.bkm-thead>span:nth-child(2),.bkm-row>span:nth-child(2){display:none}.bkm-legal{flex-direction:column;align-items:flex-start}.bkm-star{display:none}.bkm-pvrow button{width:38px;margin-top:-19px}.bkm-pvcontrols{width:calc(100% - 28px);justify-content:center;gap:6px}.bkm-archcontrol{min-height:48px;padding:0 11px;font-size:12px}.bkm-pvcap{max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}.bkm-lb{padding:16px}.bkm-lb figure{max-width:100%;max-height:calc(100svh - 32px)}.bkm-lb img{width:min(78vw,34svh);max-height:34svh}.bkm-lbclose{top:10px;right:10px}}" +
+  "@media (max-width:640px){.bkm-nav{gap:5px;padding:10px 10px 0;overflow-x:auto;scrollbar-width:none}.bkm-nav::-webkit-scrollbar{display:none}.bkm-pill{flex:none;height:38px;padding:0 10px 0 12px;font-size:14px}.bkm-brand small{display:none}.bkm-badge{width:38px}.bkm-badge svg{width:24px;height:24px}.bkm-word{left:10px;right:10px;top:62px}.bkm-copy{display:none}.bkm-box{top:62%}.bkm-cols{grid-template-columns:1fr}.bkm-more-panel{grid-template-columns:1fr;gap:28px;margin-top:42px;padding:22px}.bkm-more-panel h3{max-width:18ch}.bkm-beyond-frame{grid-template-columns:1fr}.bkm-beyond-lessons{grid-template-columns:1fr}.bkm-thead,.bkm-row{grid-template-columns:1fr 90px 20px;padding:8px 6px}.bkm-thead>span:nth-child(2),.bkm-row>span:nth-child(2){display:none}.bkm-legal{flex-direction:column;align-items:flex-start}.bkm-star{display:none}.bkm-pvrow button{width:38px;margin-top:-19px}.bkm-pvcontrols{width:calc(100% - 28px);justify-content:center;gap:6px}.bkm-archcontrol{min-height:48px;padding:0 11px;font-size:12px}.bkm-pvcap{max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}.bkm-lb{padding:16px}.bkm-lb figure{max-width:100%;max-height:calc(100svh - 32px)}.bkm-lb img{width:min(78vw,34svh);max-height:34svh}.bkm-lbclose{top:10px;right:10px}}" +
   "@media (prefers-reduced-motion:reduce){.bkm-root *{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}"
 
 /* ------------------------------------------------------------- helpers */
@@ -515,6 +608,7 @@ export default function PortfolioTemplate({
   title = "Chetan",
   bio = "",
   education = [],
+  experience = [],
   certifications = [],
   tools = [],
   skillsIntro = "",
@@ -544,8 +638,20 @@ export default function PortfolioTemplate({
   const [focus, setFocus] = useState(0)
   const [toast, setToast] = useState({ text: "", on: false })
   const [contactOpen, setContactOpen] = useState(false)
+  const [beyondCodeOpen, setBeyondCodeOpen] = useState(false)
+  const [selectedBeyondGame, setSelectedBeyondGame] = useState<(typeof BEYOND_CODE_GAMES)[number] | null>(null)
+  const [beyondFeaturedIndex, setBeyondFeaturedIndex] = useState(0)
   const toastTimer = useRef(0)
   const boxIdleTimer = useRef(0)
+
+  useEffect(() => {
+    if (!beyondCodeOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [beyondCodeOpen])
 
   // Build an interactive Archive of project frames, development tools and credentials.
   const wallItems: WallItem[] = useMemo(() => {
@@ -1236,6 +1342,7 @@ export default function PortfolioTemplate({
 
   const primaryLink = links[0] || { label: "GitHub", href: "https://github.com/chetanvenugopala" }
   const primaryAction: Action = { label: `Open ${primaryLink.label} ↗`, href: primaryLink.href }
+  const beyondFeaturedGame = BEYOND_CODE_GAMES[beyondFeaturedIndex] || BEYOND_CODE_GAMES[0]
 
   const aboutParagraphs = [
     bio ? stripMarks(bio) : "I’m Chetan Venugopala, a Computer Science student at CMR University in Bengaluru.",
@@ -1293,6 +1400,18 @@ export default function PortfolioTemplate({
               {roll(label)}
             </button>
           ))}
+          <button
+            type="button"
+            className="bkm-pill bkm-link bkm-more-tab"
+            data-magnet=""
+            aria-expanded={beyondCodeOpen}
+            aria-controls="bkm-beyond-code"
+            onClick={() => {
+              setBeyondCodeOpen(true)
+            }}
+          >
+            {roll("Beyond Code")}
+          </button>
           <button
             type="button"
             className="bkm-pill bkm-badge"
@@ -1382,6 +1501,21 @@ export default function PortfolioTemplate({
             {aboutParagraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}
+            {experience.length ? (
+              <div className="bkm-experience">
+                <h3 className="bkm-mono">( Work Experience )</h3>
+                {experience.map((item) => (
+                  <article key={item.title + item.period} className="bkm-experience-item">
+                    <div className="bkm-experience-head">
+                      <strong>{item.title}</strong>
+                      {item.period ? <span>{item.period}</span> : null}
+                    </div>
+                    {item.company ? <small>{item.company}</small> : null}
+                    <p>{item.description}</p>
+                  </article>
+                ))}
+              </div>
+            ) : null}
           </div>
           <div className="bkm-col">
             <h3 className="bkm-mono">( Stack &amp; Skills )</h3>
@@ -1429,6 +1563,110 @@ export default function PortfolioTemplate({
           </div>
         </div>
       </section>
+
+      {beyondCodeOpen ? (
+        <div id="bkm-beyond-code" className="bkm-beyond" role="dialog" aria-modal="true" aria-labelledby="bkm-beyond-title">
+          <header className="bkm-beyond-head">
+            <h2 id="bkm-beyond-title" className="bkm-beyond-title">Beyond Code</h2>
+            <button type="button" className="bkm-beyond-back" onClick={() => setBeyondCodeOpen(false)}>Back to portfolio</button>
+          </header>
+          <main className="bkm-beyond-body">
+            <section className="bkm-beyond-games" aria-labelledby="bkm-beyond-games-title">
+              <div className="bkm-beyond-hero" aria-label="Chetan and his PlayStation setup">
+                <div>
+                  <p className="bkm-mono bkm-beyond-kicker">( A personal archive )</p>
+                  <h3>Beyond code.</h3>
+                  <p className="bkm-beyond-intro">Gaming lives in the hours that are already free — it never takes the place of my work or studies. When I have time to spare, this is what I choose to do with it.</p>
+                </div>
+                <div className="bkm-ps5" aria-label="Illustration of a PS5 Slim and DualSense controller">
+                  <svg viewBox="0 0 500 380" role="img" aria-hidden="true">
+                    <g className="bkm-console">
+                      <path d="M145 38c-20 12-29 34-29 66v184c0 25 14 40 37 44l49 9V88c0-32-18-55-57-50Z" fill="#f4f1e8" stroke="#11131b" strokeWidth="6"/>
+                      <path d="M355 38c20 12 29 34 29 66v184c0 25-14 40-37 44l-49 9V88c0-32 18-55 57-50Z" fill="#d4d4d8" stroke="#11131b" strokeWidth="6"/>
+                      <path d="M192 48c36 13 80 13 116 0v280c-36 12-80 12-116 0Z" fill="#171920" stroke="#0b0c11" strokeWidth="5"/>
+                      <path d="M197 72c34 11 72 11 106 0" fill="none" stroke="#657cff" strokeWidth="5" opacity=".9"/>
+                      <path d="M206 328h88" stroke="#0b0c11" strokeWidth="10" strokeLinecap="round"/>
+                    </g>
+                    <g className="bkm-controller">
+                      <path d="M235 278c-8-31 10-53 41-53h108c31 0 49 22 41 53l-9 33c-4 14-20 19-31 9l-29-27h-67l-29 27c-11 10-27 5-31-9Z" fill="#f4f1e8" stroke="#11131b" strokeWidth="6"/>
+                      <path d="M278 251h31M293 236v31" stroke="#151821" strokeWidth="6" strokeLinecap="round"/><circle cx="335" cy="267" r="14" fill="#181b24"/><circle cx="395" cy="267" r="14" fill="#181b24"/>
+                      <circle cx="418" cy="254" r="5" fill="#304bbd"/><circle cx="431" cy="267" r="5" fill="#d94a5c"/><circle cx="418" cy="280" r="5" fill="#5ba36c"/><circle cx="405" cy="267" r="5" fill="#d5ae48"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <p className="bkm-mono bkm-beyond-kicker">( A personal archive )</p>
+              <h3 id="bkm-beyond-games-title" className="bkm-beyond-page-title">Beyond code.</h3>
+              <p className="bkm-beyond-intro">I started gaming on my phone as a small escape from the physical noise of everyday life. In <strong>May 2025</strong>, I moved to a <strong>PS5 Slim with 1TB of storage</strong>, and that escape became a deeper interest in systems, feedback loops, timing and the small decisions that can change an entire experience.</p>
+              <p className="bkm-beyond-setup">I usually play in <strong>4K</strong> on a 75-inch Samsung <strong>QLED</strong> TV. We chose QLED for its strong colour and contrast over long sessions, without the long-term concerns that made OLED less appealing to us. For competitive games I switch to <strong>2K</strong>; for demanding games such as GTA VI, I use <strong>1080p</strong> when I want a longer session. The way I play reflects the way I build: curious about systems, attentive to detail, and always looking for the small choice that changes what comes next.</p>
+              <section className="bkm-beyond-feature" aria-labelledby="bkm-beyond-feature-title">
+                <div className="bkm-beyond-feature-head">
+                  <h4 id="bkm-beyond-feature-title">Featured frame</h4>
+                  <div className="bkm-beyond-controls">
+                    <button type="button" aria-label="Previous featured game" onClick={() => setBeyondFeaturedIndex((i) => (i - 1 + BEYOND_CODE_GAMES.length) % BEYOND_CODE_GAMES.length)}>←</button>
+                    <button type="button" aria-label="Next featured game" onClick={() => setBeyondFeaturedIndex((i) => (i + 1) % BEYOND_CODE_GAMES.length)}>→</button>
+                  </div>
+                </div>
+                <article className="bkm-beyond-frame">
+                  <img src={beyondFeaturedGame.cover} alt={beyondFeaturedGame.title + " cover"} />
+                  <div>
+                    <p className="bkm-mono bkm-beyond-kicker">( Frame {String(beyondFeaturedIndex + 1).padStart(2, "0")} / {BEYOND_CODE_GAMES.length} )</p>
+                    <h5>{beyondFeaturedGame.title}</h5>
+                    <p>{beyondFeaturedGame.learned}</p>
+                  </div>
+                </article>
+              </section>
+              <div className="bkm-beyond-lessons">
+                {[
+                  ["Action & Adventure", "Sekiro taught me that progress is usually pattern recognition in disguise. You keep observing, testing, failing and adjusting until the system finally makes sense."],
+                  ["Open World", "Red Dead Redemption 2 and Cyberpunk 2077 made me appreciate worlds that reward curiosity. The best details are the ones you discover when nobody is asking you to look."],
+                  ["Horror & Thriller", "Resident Evil 2 and Alan Wake II taught me to stay calm with incomplete information. Pressure makes prioritisation visible."],
+                  ["Racing & Sports", "Gran Turismo, F1 and cricket games remind me that mastery is incremental. The small improvement is the real win."],
+                  ["Co-op & Multiplayer", "It Takes Two made cooperation feel like a design language. A good shared experience gives both people something meaningful to do."],
+                  ["Indie & Unique", "Hollow Knight showed me that a world does not need to explain itself immediately. Curiosity and persistence can be their own reward."],
+                ].map(([title, text]) => (
+                  <article key={title} className="bkm-beyond-lesson"><h5>{title}</h5><p>{text}</p></article>
+                ))}
+              </div>
+              <section className="bkm-beyond-catalog" aria-labelledby="bkm-beyond-catalog-title">
+                <h4 id="bkm-beyond-catalog-title">The wider list.</h4>
+                <p><strong>Action &amp; Adventure:</strong> Marvel’s Spider-Man, Spider-Man: Miles Morales, God of War III Remastered, Bloodborne, Ghost of Yōtei, Uncharted, Ratchet &amp; Clank, Mafia: Definitive Edition.</p>
+                <p><strong>Open World:</strong> Red Dead Redemption, Red Dead Redemption 2, Grand Theft Auto V, Grand Theft Auto VI, Cyberpunk 2077, The Last of Us Part II, Where Winds Meet.</p>
+                <p><strong>Horror &amp; Thriller:</strong> Resident Evil 2, Silent Hill 2, Alan Wake II, Alan Wake Remastered, The Outlast Trials.</p>
+                <p><strong>Fighting:</strong> Mortal Kombat 11, Mortal Kombat 1, Injustice 2.</p>
+                <p><strong>Racing &amp; Sports:</strong> Gran Turismo 7, F1 25, F1 24, Assetto Corsa Competizione, MotoGP 25, MotoGP 14, Ride 5, Test Drive Unlimited Solar Crown, Rocket League, EA Sports FC 26, EA Sports FC 25, eFootball, NBA 2K25, Cricket 26, Cricket 24.</p>
+                <p><strong>Co-op &amp; Multiplayer:</strong> It Takes Two, A Way Out, Fortnite, Monopoly.</p>
+                <p><strong>Indie &amp; Unique:</strong> Hollow Knight: Voidheart Edition.</p>
+              </section>
+              <div className="bkm-beyond-grid">
+                {BEYOND_CODE_GAMES.map((game) => (
+                  <button key={game.title} type="button" className="bkm-game-card" onClick={() => setSelectedBeyondGame(game)} aria-label={"Open " + game.title + " details"}>
+                    <div className="bkm-game-fallback">{game.title}</div>
+                    <img src={game.cover} alt={game.title + " cover"} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none" }} />
+                    <div className="bkm-game-name">{game.title}</div>
+                  </button>
+                ))}
+              </div>
+              {selectedBeyondGame ? (
+                <article className="bkm-game-inline" aria-live="polite">
+                  <img src={selectedBeyondGame.cover} alt={selectedBeyondGame.title + " cover"} />
+                  <div>
+                    <p className="bkm-mono bkm-beyond-kicker">( What stayed with me )</p>
+                    <h5>{selectedBeyondGame.title}</h5>
+                    <p>{selectedBeyondGame.learned}</p>
+                  </div>
+                </article>
+              ) : null}
+              <p className="bkm-beyond-teaser">…and 38 more worlds explored. The list never really stops growing.</p>
+            </section>
+            <section className="bkm-beyond-contact" aria-labelledby="bkm-beyond-contact-title">
+              <h4 id="bkm-beyond-contact-title">Find me as a gamer.</h4>
+              <p>Want to squad up or just check out my stats?</p>
+              <a className="bkm-psn" href="https://profile.playstation.com/Weeber_143" target="_blank" rel="noopener noreferrer">○ <span>Weeber_143 on PSN ↗</span></a>
+            </section>
+          </main>
+        </div>
+      ) : null}
 
       {/* 3 · index */}
       <section ref={reg("index")} className="bkm-index bkm-stars" aria-labelledby="bkm-index">
