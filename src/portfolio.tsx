@@ -20,6 +20,14 @@ export const portfolio: PortfolioTemplateProps = {
     { title: "High School (Grade 10)", place: "Auxilium School", period: "Jun 2019–Mar 2023" },
     { title: "Cambridge School" },
   ],
+  experience: [
+    {
+      title: "Freelance Full-Stack Developer",
+      company: "Independent · Bengaluru, India",
+      period: "Oct 2026 — Present",
+      description: "Designing and developing responsive websites and full-stack web experiences, from the first idea through launch and refinement.",
+    },
+  ],
   certifications: [
     { title: "Claude Academy: AI Capabilities and Limitations", issuer: "Anthropic", issued: "Nov 2026" },
     { title: "Claude Academy: Claude 101", issuer: "Anthropic", issued: "Nov 2026" },
