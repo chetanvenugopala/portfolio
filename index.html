@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#2731e8" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="description" content="Chetan Venugopala’s portfolio — computer science student and developer in Bengaluru." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,23 +29,7 @@
         <p>Loading Chetan’s Portfolio…</p>
       </main>
     </div>
-    <script>
-      window.setTimeout(() => {
-        const root = document.getElementById("root");
-        if (!root || root.querySelector(".portfolio-root")) return;
-        const screen = document.createElement("main");
-        screen.className = "boot-state";
-        screen.setAttribute("role", "alert");
-        const message = document.createElement("p");
-        message.textContent = "The portfolio is taking longer to load.";
-        const retry = document.createElement("button");
-        retry.type = "button";
-        retry.textContent = "Try again";
-        retry.addEventListener("click", () => window.location.reload());
-        screen.append(message, retry);
-        root.replaceChildren(screen);
-      }, 12000);
-    </script>
+    <script type="module" src="/src/boot-guard.ts"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

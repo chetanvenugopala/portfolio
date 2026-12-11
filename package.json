@@ -2,6 +2,8 @@
   "name": "chetan-portfolio",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
+  "author": "Chetan Venugopala",
   "type": "module",
   "scripts": {
     "dev": "vite",

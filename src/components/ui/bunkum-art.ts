@@ -1,3 +1,5 @@
+import { escapeXml } from "../../lib/security"
+
 export const svgUri = (svg: string) =>
   "data:image/svg+xml;utf8," +
   encodeURIComponent(svg.trim()).replace(/[()']/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())
@@ -317,7 +319,6 @@ export const certCardUri = (cert: { title: string; issuer?: string; issued?: str
     ["#0c0c10", "#f6f1e3", "#b9e27c"],
   ]
   const [bg, fg, accent] = palettes[idx % palettes.length]
-  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   const words = cert.title.split(/\s+/)
   const lines: string[] = []
   let cur = ""
@@ -331,8 +332,8 @@ export const certCardUri = (cert: { title: string; issuer?: string; issued?: str
   }
   if (cur) lines.push(cur)
   const shown = lines.slice(0, 3)
-  const issuer = esc((cert.issuer || "Certification").toUpperCase())
-  const dateLine = esc([cert.issued ? "ISSUED " + cert.issued : "", cert.expires ? "EXP " + cert.expires : ""].filter(Boolean).join(" · ") || "COURSEWORK")
+  const issuer = escapeXml((cert.issuer || "Certification").toUpperCase())
+  const dateLine = escapeXml([cert.issued ? "ISSUED " + cert.issued : "", cert.expires ? "EXP " + cert.expires : ""].filter(Boolean).join(" · ") || "COURSEWORK")
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
     <rect width="360" height="360" fill="${bg}"/>
     <rect x="28" y="28" width="304" height="304" rx="22" fill="none" stroke="${fg}" stroke-width="5"/>
@@ -341,7 +342,7 @@ export const certCardUri = (cert: { title: string; issuer?: string; issued?: str
     ${shown
       .map(
         (ln, i) =>
-          `<text x="180" y="${164 + i * 34 - (shown.length - 1) * 14}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="25" fill="${fg}">${esc(ln)}</text>`,
+          `<text x="180" y="${164 + i * 34 - (shown.length - 1) * 14}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="25" fill="${fg}">${escapeXml(ln)}</text>`,
       )
       .join("")}
     <circle cx="180" cy="248" r="12" fill="${accent}" stroke="${fg}" stroke-width="4"/>

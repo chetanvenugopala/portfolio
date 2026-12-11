@@ -1,5 +1,6 @@
 import { CARD_ART, PROJECT_ART, certCardUri, svgUri } from "../components/ui/bunkum-art"
 import { stripMarks } from "./bunkum-engine"
+import { escapeXml, sanitizeHref } from "./security"
 import type {
   IndexRowItem,
   LightboxItem,
@@ -18,27 +19,36 @@ const TOOLKIT_DEFS: readonly [string, string, string, string][] = [
   ["Gemini", "Google · AI assistant", "G", "#527cf5"],
 ]
 
-const toolkitCardUri = (tool: string, category: string, mark: string, color: string) =>
-  svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
-    <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#101014"/></linearGradient></defs>
+const toolkitCardUri = (tool: string, category: string, mark: string, color: string) => {
+  const safeTool = escapeXml(tool)
+  const safeCategory = escapeXml(category.split(" · ")[0])
+  const safeMark = escapeXml(mark)
+  const safeColor = escapeXml(color)
+  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+    <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${safeColor}"/><stop offset="1" stop-color="#101014"/></linearGradient></defs>
     <rect width="360" height="360" fill="url(#g)"/>
     <circle cx="180" cy="180" r="126" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4"/>
     <text x="180" y="96" text-anchor="middle" fill="#fff" opacity=".72" font-family="ui-monospace,monospace" font-size="13" letter-spacing="3">TOOLKIT · 2026</text>
-    <text x="180" y="176" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="${tool.length > 9 ? 30 : 38}" font-weight="800">${tool}</text>
+    <text x="180" y="176" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="${tool.length > 9 ? 30 : 38}" font-weight="800">${safeTool}</text>
     <rect x="148" y="204" width="64" height="54" rx="16" fill="#fff" opacity=".18"/>
-    <text x="180" y="239" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="22" font-weight="800">${mark}</text>
-    <text x="180" y="286" text-anchor="middle" fill="#fff" opacity=".78" font-family="ui-monospace,monospace" font-size="12">${category.split(" · ")[0]}</text>
+    <text x="180" y="239" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="22" font-weight="800">${safeMark}</text>
+    <text x="180" y="286" text-anchor="middle" fill="#fff" opacity=".78" font-family="ui-monospace,monospace" font-size="12">${safeCategory}</text>
   </svg>`)
+}
 
-const connectCardUri = (label: string, mark: string, color: string) =>
-  svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
-    <rect width="360" height="360" fill="${color}"/>
+const connectCardUri = (label: string, mark: string, color: string) => {
+  const safeLabel = escapeXml(label)
+  const safeMark = escapeXml(mark)
+  const safeColor = escapeXml(color)
+  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+    <rect width="360" height="360" fill="${safeColor}"/>
     <circle cx="180" cy="180" r="126" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"/>
     <text x="180" y="96" text-anchor="middle" fill="#fff" opacity=".74" font-family="ui-monospace,monospace" font-size="13" letter-spacing="3">CONNECT · 2026</text>
-    <text x="180" y="178" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="38" font-weight="800">${label}</text>
+    <text x="180" y="178" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="38" font-weight="800">${safeLabel}</text>
     <rect x="148" y="206" width="64" height="54" rx="16" fill="#fff" opacity=".2"/>
-    <text x="180" y="241" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="22" font-weight="800">${mark}</text>
+    <text x="180" y="241" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="22" font-weight="800">${safeMark}</text>
   </svg>`)
+}
 
 export function buildWallItems(projects: PortfolioProject[], links: PortfolioLink[]): WallItem[] {
   const items: WallItem[] = []
@@ -55,7 +65,7 @@ export function buildWallItems(projects: PortfolioProject[], links: PortfolioLin
         subtitle: [p.kind, p.year].filter(Boolean).join(" · "),
         src,
         summary: stripMarks(p.summary),
-        href: p.href,
+        href: sanitizeHref(p.href),
         ctaLabel: "View on GitHub ↗",
       })
     })
@@ -92,7 +102,7 @@ export function buildWallItems(projects: PortfolioProject[], links: PortfolioLin
       subtitle: "Connect · Social profile",
       src: connectCardUri(label, mark, color),
       summary: `Connect with Chetan on ${label}.`,
-      href: link.href,
+      href: sanitizeHref(link.href),
       ctaLabel: `Visit ${label} ↗`,
     }
   })

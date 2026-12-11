@@ -1,4 +1,5 @@
 import { useEffect, type FormEvent } from "react"
+import { SAFE_EXTERNAL_REL, sanitizeEmail, sanitizeHref } from "../../lib/security"
 import type { PortfolioLink } from "../../types/portfolio"
 
 type ContactModalProps = {
@@ -27,31 +28,39 @@ export default function ContactModal({ email, links, onClose, onCopy, onSubmit }
         <h3 id="bkm-contact-title">Let’s build something.</h3>
         <p>Send a quick note and I’ll get back to you. Your email composer opens with the draft ready to send.</p>
         <form className="bkm-contactform" onSubmit={onSubmit}>
-          <input name="name" aria-label="Your name" placeholder="Your name" required />
-          <input name="contactEmail" type="email" aria-label="Your email" placeholder="Your email" required />
+          <input name="name" aria-label="Your name" placeholder="Your name" maxLength={80} required />
+          <input name="contactEmail" type="email" aria-label="Your email" placeholder="Your email" maxLength={120} required />
           <input type="hidden" name="subject" value="Portfolio contact" />
-          <textarea name="message" aria-label="Message" placeholder="Tell me what you’d like to build…" required />
+          <textarea name="message" aria-label="Message" placeholder="Tell me what you’d like to build…" maxLength={2000} required />
           <button type="submit" className="bkm-contactsubmit">
             Open email draft ↗
           </button>
         </form>
         <div className="bkm-contactlinks">
-          <a className="bkm-contactlink" href={"mailto:" + email}>
-            Email app <span aria-hidden="true">↗</span>
-          </a>
-          <a
-            className="bkm-contactlink"
-            href={"https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Gmail web <span aria-hidden="true">↗</span>
-          </a>
-          {links.map((link) => (
-            <a key={link.label} className="bkm-contactlink" href={link.href} target="_blank" rel="noreferrer">
-              {link.label} <span aria-hidden="true">↗</span>
-            </a>
-          ))}
+          {sanitizeEmail(email) && (
+            <>
+              <a className="bkm-contactlink" href={"mailto:" + sanitizeEmail(email)}>
+                Email app <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                className="bkm-contactlink"
+                href={"https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(sanitizeEmail(email))}
+                target="_blank"
+                rel={SAFE_EXTERNAL_REL}
+              >
+                Gmail web <span aria-hidden="true">↗</span>
+              </a>
+            </>
+          )}
+          {links.map((link) => {
+            const safeHref = sanitizeHref(link.href)
+            if (!safeHref) return null
+            return (
+              <a key={link.label} className="bkm-contactlink" href={safeHref} target="_blank" rel={SAFE_EXTERNAL_REL}>
+                {link.label} <span aria-hidden="true">↗</span>
+              </a>
+            )
+          })}
           <button type="button" className="bkm-contactlink" onClick={onCopy}>
             Copy email <span aria-hidden="true">⧉</span>
           </button>

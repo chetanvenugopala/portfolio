@@ -1,3 +1,4 @@
+import { SAFE_EXTERNAL_REL, sanitizeHref } from "../../lib/security"
 import type { LightboxItem } from "../../types/portfolio"
 
 type LightboxModalProps = {
@@ -21,8 +22,8 @@ export default function LightboxModal({ item, index, total, onClose, onPrev, onN
           <h3 className="bkm-lbtitle">{item.title}</h3>
           {item.subtitle && <div className="bkm-lbsub bkm-mono">{item.subtitle}</div>}
           {item.summary && <p className="bkm-lbdesc">{item.summary}</p>}
-          {item.href && (
-            <a className="bkm-lbext bkm-mono" href={item.href} target="_blank" rel="noreferrer">
+          {sanitizeHref(item.href) && (
+            <a className="bkm-lbext bkm-mono" href={sanitizeHref(item.href)} target="_blank" rel={SAFE_EXTERNAL_REL}>
               {item.ctaLabel || "View on GitHub ↗"}
             </a>
           )}

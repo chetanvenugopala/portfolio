@@ -1,4 +1,5 @@
 import { STICKERS } from "./bunkum-assets"
+import { SAFE_EXTERNAL_REL, sanitizeEmail, sanitizeHref } from "../../lib/security"
 import type { El, PortfolioEducation, PortfolioExperience, PortfolioLink } from "../../types/portfolio"
 
 type StackItem = {
@@ -89,18 +90,24 @@ export default function AboutSection({
         <div className="bkm-col">
           <h3 className="bkm-mono">( Say hi )</h3>
           <ul>
-            <li>
-              <a href={"mailto:" + email} data-cursor="Write me">
-                {email}
-              </a>
-            </li>
-            {links.map((lk) => (
-              <li key={lk.label}>
-                <a href={lk.href} target="_blank" rel="noreferrer" data-cursor={lk.label}>
-                  {lk.label} ↗
+            {sanitizeEmail(email) && (
+              <li>
+                <a href={"mailto:" + sanitizeEmail(email)} data-cursor="Write me">
+                  {sanitizeEmail(email)}
                 </a>
               </li>
-            ))}
+            )}
+            {links.map((lk) => {
+              const safeHref = sanitizeHref(lk.href)
+              if (!safeHref) return null
+              return (
+                <li key={lk.label}>
+                  <a href={safeHref} target="_blank" rel={SAFE_EXTERNAL_REL} data-cursor={lk.label}>
+                    {lk.label} ↗
+                  </a>
+                </li>
+              )
+            })}
             <li>
               <small>{location}</small>
             </li>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import { STICKERS } from "./bunkum-assets"
 import { SIG_CHETAN } from "../../lib/bunkum-engine"
+import { sanitizeHref } from "../../lib/security"
 import type { El, WallItem } from "../../types/portfolio"
 
 type FooterSectionProps = {
@@ -62,9 +63,9 @@ export default function FooterSection({
             Contact me <span aria-hidden="true">↗</span>
           </span>
         </button>
-        {cvUrl && (
+        {sanitizeHref(cvUrl, { allowRelative: true }) && (
           <a
-            href={cvUrl}
+            href={sanitizeHref(cvUrl, { allowRelative: true })}
             download="Chetan_Venugopala_Resume.pdf"
             className="bkm-pill bkm-cta bkm-ghost"
             data-magnet=""
