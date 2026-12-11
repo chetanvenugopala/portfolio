@@ -42,7 +42,7 @@ export const portfolio: PortfolioTemplateProps = {
     { title: "Introduction to Responsible AI", issuer: "Simplilearn" },
     { title: "Introduction to Generative AI", issuer: "Simplilearn" },
   ],
-  cvUrl: null,
+  cvUrl: "./Chetan_Venugopala_Resume.pdf",
   cvNote: "CV",
   languages: [],
   tools: [

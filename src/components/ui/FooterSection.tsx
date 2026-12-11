@@ -8,6 +8,7 @@ type FooterSectionProps = {
   year: string
   location: string
   email: string
+  cvUrl?: string | null
   letter: string
   wallItems: WallItem[]
   reg: (key: string) => (el: El | null) => void
@@ -24,6 +25,7 @@ export default function FooterSection({
   year,
   location,
   email,
+  cvUrl,
   letter,
   wallItems,
   reg,
@@ -60,6 +62,19 @@ export default function FooterSection({
             Contact me <span aria-hidden="true">↗</span>
           </span>
         </button>
+        {cvUrl && (
+          <a
+            href={cvUrl}
+            download="Chetan_Venugopala_Resume.pdf"
+            className="bkm-pill bkm-cta bkm-ghost"
+            data-magnet=""
+            data-cursor="Download"
+          >
+            <span>
+              Resume <span aria-hidden="true">↓</span>
+            </span>
+          </a>
+        )}
         <button type="button" className="bkm-pill bkm-cta bkm-ghost" data-magnet="" data-cursor="Copy" onClick={onCopyEmail}>
           <span>{email}</span>
         </button>

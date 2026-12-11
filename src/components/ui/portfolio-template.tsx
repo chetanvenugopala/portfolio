@@ -113,6 +113,7 @@ export default function PortfolioTemplate({
   education = [],
   experience = [],
   certifications = [],
+  cvUrl = null,
   tools = [],
   skillsIntro = "",
   skills = [],
@@ -853,6 +854,7 @@ export default function PortfolioTemplate({
         year={year}
         location={location}
         email={email}
+        cvUrl={cvUrl}
         letter={letter}
         wallItems={wallItems}
         reg={reg}
