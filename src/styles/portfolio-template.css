@@ -20,6 +20,45 @@
 }
 .bkm-root * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.bkm-nav,
+.bkm-track,
+.bkm-stage,
+.bkm-word,
+.bkm-box,
+.bkm-hit,
+.bkm-perch,
+.bkm-pill,
+.bkm-row,
+.bkm-cell,
+.bkm-pv,
+.bkm-fan,
+.bkm-strip,
+.bkm-archcontrol,
+.bkm-rv-head,
+.bkm-rv-rail,
+.bkm-rv-tag,
+.bkm-rv-interest,
+.bkm-game-card,
+.bkm-root button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .bkm-root,
+  .bkm-root * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .bkm-root input,
+  .bkm-root textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
 }
 .bkm-root svg,
 .bkm-root img {
