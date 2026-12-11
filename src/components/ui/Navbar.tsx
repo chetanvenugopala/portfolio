@@ -4,9 +4,9 @@ type NavbarProps = {
   title: string
   year: string
   themeName: string
-  beyondCodeOpen: boolean
+  resumeOpen: boolean
   onJump: (section: string) => void
-  onOpenBeyondCode: () => void
+  onOpenResume: () => void
   onRotateTheme: () => void
 }
 
@@ -30,9 +30,9 @@ export default function Navbar({
   title,
   year,
   themeName,
-  beyondCodeOpen,
+  resumeOpen,
   onJump,
-  onOpenBeyondCode,
+  onOpenResume,
   onRotateTheme,
 }: NavbarProps) {
   return (
@@ -59,12 +59,12 @@ export default function Navbar({
           type="button"
           className="bkm-pill bkm-link bkm-more-tab"
           data-magnet=""
-          aria-label="Beyond Code"
-          aria-expanded={beyondCodeOpen}
-          aria-controls="bkm-beyond-code"
-          onClick={onOpenBeyondCode}
+          aria-label="View Resume"
+          aria-expanded={resumeOpen}
+          aria-controls="bkm-resume-viewer"
+          onClick={onOpenResume}
         >
-          {roll("Beyond Code")}
+          {roll("View Resume")}
         </button>
 
         <button

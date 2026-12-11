@@ -19,6 +19,7 @@ import ArchiveSection from "./ArchiveSection"
 import FooterSection from "./FooterSection"
 import LightboxModal from "./LightboxModal"
 import BeyondCodeModal from "./BeyondCodeModal"
+import ResumeModal from "./ResumeModal"
 import ContactModal from "./ContactModal"
 import "../../styles/portfolio-template.css"
 import {
@@ -143,6 +144,7 @@ export default function PortfolioTemplate({
   const [focus, setFocus] = useState(0)
   const [toast, setToast] = useState({ text: "", on: false })
   const [contactOpen, setContactOpen] = useState(false)
+  const [resumeOpen, setResumeOpen] = useState(false)
   const [beyondCodeOpen, setBeyondCodeOpen] = useState(false)
   const toastTimer = useRef(0)
   const boxIdleTimer = useRef(0)
@@ -794,9 +796,12 @@ export default function PortfolioTemplate({
         title={title}
         year={year}
         themeName={th.name}
-        beyondCodeOpen={beyondCodeOpen}
+        resumeOpen={resumeOpen}
         onJump={jump}
-        onOpenBeyondCode={() => setBeyondCodeOpen(true)}
+        onOpenResume={() => {
+          clearCursorLabel()
+          setResumeOpen(true)
+        }}
         onRotateTheme={rotate}
       />
 
@@ -828,6 +833,18 @@ export default function PortfolioTemplate({
         location={location}
         reg={reg}
       />
+
+      {resumeOpen && (
+        <ResumeModal
+          cvUrl={cvUrl}
+          onClose={() => setResumeOpen(false)}
+          onOpenBeyondCode={() => {
+            setResumeOpen(false)
+            setBeyondCodeOpen(true)
+          }}
+          onNotify={say}
+        />
+      )}
 
       {beyondCodeOpen && <BeyondCodeModal onClose={() => setBeyondCodeOpen(false)} />}
 
