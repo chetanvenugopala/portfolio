@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { STICKERS } from "./bunkum-assets"
 import { SAFE_EXTERNAL_REL, sanitizeEmail, sanitizeHref } from "../../lib/security"
 import type { El, PortfolioEducation, PortfolioExperience, PortfolioLink } from "../../types/portfolio"
@@ -19,7 +20,7 @@ type AboutSectionProps = {
   reg: (key: string) => (el: El | null) => void
 }
 
-export default function AboutSection({
+function AboutSection({
   height,
   aboutParagraphs,
   experience,
@@ -40,7 +41,7 @@ export default function AboutSection({
       <h2 id="bkm-studio" className="bkm-h2">
         About
       </h2>
-      <img className="bkm-star" src={STICKERS.s3} alt="" width={140} height={140} />
+      <img className="bkm-star" src={STICKERS.s3} alt="" width={140} height={140} loading="lazy" decoding="async" />
       <div className="bkm-cols">
         <div className="bkm-about">
           {aboutParagraphs.map((p, idx) => (
@@ -117,3 +118,5 @@ export default function AboutSection({
     </section>
   )
 }
+
+export default memo(AboutSection)

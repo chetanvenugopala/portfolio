@@ -5,6 +5,8 @@
   z-index: 75;
   overflow-x: clip;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background:
     radial-gradient(circle at 12% 10%, rgba(255, 233, 138, 0.07), transparent 36%),
     radial-gradient(circle at 88% 18%, rgba(39, 49, 232, 0.18), transparent 40%),
@@ -138,6 +140,7 @@
   border-radius: 16px;
   border: 1px solid rgba(246, 241, 227, 0.14);
   background: rgba(246, 241, 227, 0.04);
+  contain: layout style;
 }
 .bkm-rv-searchwrap {
   display: block;
@@ -326,6 +329,7 @@
   color: var(--sheet-fg);
   border: 1px solid var(--sheet-line);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+  contain: layout style;
   transition: width 0.22s ease, background 0.22s ease, color 0.22s ease;
 }
 .bkm-rv[data-tone="ink"] .bkm-rv-sheet {

@@ -5,6 +5,8 @@
   z-index: 75;
   overflow-x: clip;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--ink);
   color: var(--paper);
   animation: bkm-fade 0.24s both;

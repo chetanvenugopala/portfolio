@@ -213,6 +213,10 @@
   inset: 0;
   transform-style: preserve-3d;
 }
+.bkm-look,
+.bkm-spin {
+  will-change: transform;
+}
 .bkm-pose {
   transform: rotateX(14deg) rotateY(-8deg);
 }

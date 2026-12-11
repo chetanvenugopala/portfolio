@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react"
+import { Suspense, lazy, memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react"
 import { FONTS } from "./bunkum-assets"
 import { CARTON_ART } from "./bunkum-art"
 import Navbar from "./Navbar"
@@ -7,10 +7,11 @@ import AboutSection from "./AboutSection"
 import IndexSection from "./IndexSection"
 import ArchiveSection from "./ArchiveSection"
 import FooterSection from "./FooterSection"
-import LightboxModal from "./LightboxModal"
-import BeyondCodeModal from "./BeyondCodeModal"
-import ResumeModal from "./ResumeModal"
-import ContactModal from "./ContactModal"
+
+const LightboxModal = lazy(() => import("./LightboxModal"))
+const BeyondCodeModal = lazy(() => import("./BeyondCodeModal"))
+const ResumeModal = lazy(() => import("./ResumeModal"))
+const ContactModal = lazy(() => import("./ContactModal"))
 import "../../styles/portfolio-template.css"
 import { THEMES, nextTheme } from "../../lib/bunkum-engine"
 import { buildCertRows, buildLightboxItems, buildProjectRows, buildWallItems } from "../../lib/archive-items"
@@ -63,6 +64,8 @@ export {
   wrap,
 } from "../../lib/bunkum-engine"
 
+const FontsStyle = memo(() => <style>{FONTS}</style>)
+
 export default function PortfolioTemplate({
   name = "Chetan Venugopala",
   role = "Computer Science Student · Developer",
@@ -108,13 +111,17 @@ export default function PortfolioTemplate({
   const certRows = useMemo(() => buildCertRows(certifications, wallItems.length), [certifications, wallItems.length])
   const lightboxItems = useMemo(() => buildLightboxItems(wallItems, certifications), [wallItems, certifications])
 
-  const say = (text: string) => {
+  const say = useCallback((text: string) => {
     setToast({ text, on: true })
     window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setToast((t) => ({ ...t, on: false })), 2800)
-  }
+  }, [])
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+
+  const anyModalOpen = resumeOpen || beyondCodeOpen || contactOpen || lb >= 0
+
+  const openLightbox = useCallback((index: number) => setLb(index), [])
 
   const motion = usePortfolioMotion({
     rootRef,
@@ -125,13 +132,11 @@ export default function PortfolioTemplate({
     projectCount: projects.length,
     mode,
     lightboxIndex: lb,
+    modalOpen: anyModalOpen,
     setBase,
     setMode,
     setFocus,
-    openLightbox: (index: number) => {
-      motion.clearCursorLabel()
-      setLb(index)
-    },
+    openLightbox,
     say,
   })
 
@@ -147,30 +152,46 @@ export default function PortfolioTemplate({
     return () => window.removeEventListener("keydown", onKey)
   }, [lb, lightboxItems.length])
 
-  const openLightbox = (index: number) => {
-    motion.clearCursorLabel()
-    setLb(index)
-  }
-
-  const copyEmail = () => {
+  const copyEmail = useCallback(() => {
     const safeEmail = sanitizeEmail(email) || email
     const done = () => say("Copied. Looking forward to connecting!")
     if (navigator.clipboard) navigator.clipboard.writeText(safeEmail).then(done, () => say(safeEmail))
     else say(safeEmail)
-  }
+  }, [email, say])
 
-  const submitContact = (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault()
-    const mailto = buildSafeMailto(email, new FormData(ev.currentTarget))
-    if (mailto) window.location.href = mailto
-    setContactOpen(false)
-  }
+  const submitContact = useCallback(
+    (ev: FormEvent<HTMLFormElement>) => {
+      ev.preventDefault()
+      const mailto = buildSafeMailto(email, new FormData(ev.currentTarget))
+      if (mailto) window.location.href = mailto
+      setContactOpen(false)
+    },
+    [email],
+  )
 
-  const rotate = () => {
-    const n = nextTheme(theme)
-    setTheme(n)
-    say(THEMES[n].name + ".")
-  }
+  const rotate = useCallback(() => {
+    setTheme((cur) => {
+      const n = nextTheme(cur)
+      say(THEMES[n].name + ".")
+      return n
+    })
+  }, [say])
+
+  const openResume = useCallback(() => {
+    motion.clearCursorLabel()
+    setResumeOpen(true)
+  }, [motion])
+
+  const closeResume = useCallback(() => setResumeOpen(false), [])
+  const openBeyondFromResume = useCallback(() => {
+    setResumeOpen(false)
+    setBeyondCodeOpen(true)
+  }, [])
+  const closeBeyondCode = useCallback(() => setBeyondCodeOpen(false), [])
+  const showFeaturedArchive = useCallback(() => motion.jump("archive"), [motion])
+  const openContact = useCallback(() => setContactOpen(true), [])
+  const closeContact = useCallback(() => setContactOpen(false), [])
+  const jumpTop = useCallback(() => motion.jump("hero"), [motion])
 
   const th = THEMES[theme]
   const vars = useMemo(() => buildRootVars(theme, wallItems, CARTON_ART), [theme, wallItems])
@@ -190,7 +211,7 @@ export default function PortfolioTemplate({
       onPointerUp={motion.onUp}
       onPointerCancel={motion.onUp}
     >
-      <style>{FONTS}</style>
+      <FontsStyle />
       <div
         ref={probeRef}
         aria-hidden="true"
@@ -203,10 +224,7 @@ export default function PortfolioTemplate({
         themeName={th.name}
         resumeOpen={resumeOpen}
         onJump={motion.jump}
-        onOpenResume={() => {
-          motion.clearCursorLabel()
-          setResumeOpen(true)
-        }}
+        onOpenResume={openResume}
         onRotateTheme={rotate}
       />
 
@@ -239,19 +257,18 @@ export default function PortfolioTemplate({
         reg={motion.reg}
       />
 
-      {resumeOpen && (
-        <ResumeModal
-          cvUrl={cvUrl}
-          onClose={() => setResumeOpen(false)}
-          onOpenBeyondCode={() => {
-            setResumeOpen(false)
-            setBeyondCodeOpen(true)
-          }}
-          onNotify={say}
-        />
-      )}
+      <Suspense fallback={null}>
+        {resumeOpen && (
+          <ResumeModal
+            cvUrl={cvUrl}
+            onClose={closeResume}
+            onOpenBeyondCode={openBeyondFromResume}
+            onNotify={say}
+          />
+        )}
 
-      {beyondCodeOpen && <BeyondCodeModal onClose={() => setBeyondCodeOpen(false)} />}
+        {beyondCodeOpen && <BeyondCodeModal onClose={closeBeyondCode} />}
+      </Suspense>
 
       <IndexSection projectRows={projectRows} certRows={certRows} reg={motion.reg} onOpenLightbox={openLightbox} />
 
@@ -268,7 +285,7 @@ export default function PortfolioTemplate({
         onStepFocus={motion.stepFocus}
         onOpenLightbox={openLightbox}
         onBrowseArchive={motion.browseArchive}
-        onShowFeatured={() => motion.jump("archive")}
+        onShowFeatured={showFeaturedArchive}
       />
 
       <FooterSection
@@ -281,31 +298,33 @@ export default function PortfolioTemplate({
         wallItems={wallItems}
         reg={motion.reg}
         onOpenLightbox={openLightbox}
-        onOpenContact={() => setContactOpen(true)}
+        onOpenContact={openContact}
         onCopyEmail={copyEmail}
-        onJumpTop={() => motion.jump("hero")}
+        onJumpTop={jumpTop}
       />
 
-      {activeLb && (
-        <LightboxModal
-          item={activeLb}
-          index={lb}
-          total={lightboxItems.length}
-          onClose={() => setLb(-1)}
-          onPrev={() => setLb((i) => (i + lightboxItems.length - 1) % lightboxItems.length)}
-          onNext={() => setLb((i) => (i + 1) % lightboxItems.length)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {activeLb && (
+          <LightboxModal
+            item={activeLb}
+            index={lb}
+            total={lightboxItems.length}
+            onClose={() => setLb(-1)}
+            onPrev={() => setLb((i) => (i + lightboxItems.length - 1) % lightboxItems.length)}
+            onNext={() => setLb((i) => (i + 1) % lightboxItems.length)}
+          />
+        )}
 
-      {contactOpen && (
-        <ContactModal
-          email={email}
-          links={links}
-          onClose={() => setContactOpen(false)}
-          onCopy={copyEmail}
-          onSubmit={submitContact}
-        />
-      )}
+        {contactOpen && (
+          <ContactModal
+            email={email}
+            links={links}
+            onClose={closeContact}
+            onCopy={copyEmail}
+            onSubmit={submitContact}
+          />
+        )}
+      </Suspense>
 
       <div className="bkm-toast" data-on={toast.on ? "" : undefined} role="status" aria-live="polite">
         {toast.text}

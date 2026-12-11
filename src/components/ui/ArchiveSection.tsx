@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react"
+import { memo, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react"
 import { TRACK } from "../../lib/bunkum-engine"
 import type { El, WallItem } from "../../types/portfolio"
 
@@ -22,7 +22,7 @@ const POOL_C = 16
 const POOL_R = 10
 const bg = (k: string) => ({ backgroundImage: "var(--bk-" + k + ")" }) as CSSProperties
 
-export default function ArchiveSection({
+function ArchiveSection({
   height,
   mode,
   focus,
@@ -136,3 +136,5 @@ export default function ArchiveSection({
     </section>
   )
 }
+
+export default memo(ArchiveSection)

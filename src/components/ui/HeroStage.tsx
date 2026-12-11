@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react"
+import { memo, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react"
 import { STICKERS } from "./bunkum-assets"
 import {
   CELLS,
@@ -35,7 +35,7 @@ type HeroStageProps = {
 const BOX_KEYS = ["box0", "box1", "box2", "box3", "box4", "box5"] as const
 const bg = (k: string) => ({ backgroundImage: "var(--bk-" + k + ")" }) as CSSProperties
 
-export default function HeroStage({
+function HeroStage({
   name,
   role,
   location,
@@ -128,3 +128,5 @@ export default function HeroStage({
     </section>
   )
 }
+
+export default memo(HeroStage)

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { memo, type CSSProperties } from "react"
 import { STICKERS } from "./bunkum-assets"
 import { SIG_CHETAN } from "../../lib/bunkum-engine"
 import { sanitizeHref } from "../../lib/security"
@@ -21,7 +21,7 @@ type FooterSectionProps = {
 
 const bg = (k: string) => ({ backgroundImage: "var(--bk-" + k + ")" }) as CSSProperties
 
-export default function FooterSection({
+function FooterSection({
   name,
   year,
   location,
@@ -52,7 +52,7 @@ export default function FooterSection({
         <i style={{ ...bg(fanKeys[0]), "--r": "-11deg" } as CSSProperties} />
         <i style={{ ...bg(fanKeys[1]), "--r": "9deg" } as CSSProperties} />
         <i style={{ ...bg(fanKeys[2]), "--r": "-2deg" } as CSSProperties} />
-        <img src={STICKERS.s2} alt="" width={196} height={300} />
+        <img src={STICKERS.s2} alt="" width={196} height={300} loading="lazy" decoding="async" />
       </button>
 
       <p className="bkm-sub">{closingText}</p>
@@ -105,3 +105,5 @@ export default function FooterSection({
     </footer>
   )
 }
+
+export default memo(FooterSection)

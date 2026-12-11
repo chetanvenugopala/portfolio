@@ -17,7 +17,7 @@ export default function LightboxModal({ item, index, total, onClose, onPrev, onN
         ×
       </button>
       <figure onClick={(e) => e.stopPropagation()}>
-        <img key={index} src={item.src} alt={item.title} width={460} height={460} />
+        <img key={index} src={item.src} alt={item.title} width={460} height={460} decoding="async" />
         <div className="bkm-lbinfo">
           <h3 className="bkm-lbtitle">{item.title}</h3>
           {item.subtitle && <div className="bkm-lbsub bkm-mono">{item.subtitle}</div>}

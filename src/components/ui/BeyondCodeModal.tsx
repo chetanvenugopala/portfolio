@@ -96,7 +96,7 @@ export default function BeyondCodeModal({ onClose }: BeyondCodeModalProps) {
               </div>
             </div>
             <article className="bkm-beyond-frame">
-              <img src={featuredGame.cover} alt={featuredGame.title + " cover"} />
+              <img src={featuredGame.cover} alt={featuredGame.title + " cover"} decoding="async" />
               <div>
                 <p className="bkm-mono bkm-beyond-kicker">
                   ( Frame {String(featuredIndex + 1).padStart(2, "0")} / {BEYOND_CODE_GAMES.length} )
@@ -139,6 +139,7 @@ export default function BeyondCodeModal({ onClose }: BeyondCodeModalProps) {
                   src={game.cover}
                   alt={game.title + " cover"}
                   loading="lazy"
+                  decoding="async"
                   onError={(event) => {
                     event.currentTarget.style.display = "none"
                   }}
@@ -150,7 +151,7 @@ export default function BeyondCodeModal({ onClose }: BeyondCodeModalProps) {
 
           {selectedGame && (
             <article className="bkm-game-inline" aria-live="polite">
-              <img src={selectedGame.cover} alt={selectedGame.title + " cover"} />
+              <img src={selectedGame.cover} alt={selectedGame.title + " cover"} decoding="async" />
               <div>
                 <p className="bkm-mono bkm-beyond-kicker">( What stayed with me )</p>
                 <h5>{selectedGame.title}</h5>

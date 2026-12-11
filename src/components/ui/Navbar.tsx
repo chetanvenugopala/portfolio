@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { memo, type CSSProperties } from "react"
 
 type NavbarProps = {
   title: string
@@ -26,7 +26,7 @@ const NAV_ITEMS: readonly [string, string][] = [
   ["archive", "Archive"],
 ]
 
-export default function Navbar({
+function Navbar({
   title,
   year,
   themeName,
@@ -94,3 +94,5 @@ export default function Navbar({
     </div>
   )
 }
+
+export default memo(Navbar)

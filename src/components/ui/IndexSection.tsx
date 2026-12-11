@@ -1,3 +1,4 @@
+import { memo } from "react"
 import type { El, IndexRowItem } from "../../types/portfolio"
 
 type IndexSectionProps = {
@@ -13,7 +14,7 @@ const Arrow = () => (
   </svg>
 )
 
-export default function IndexSection({ projectRows, certRows, reg, onOpenLightbox }: IndexSectionProps) {
+function IndexSection({ projectRows, certRows, reg, onOpenLightbox }: IndexSectionProps) {
   return (
     <section ref={reg("index")} className="bkm-index bkm-stars" aria-labelledby="bkm-index-title">
       <h2 id="bkm-index-title" className="bkm-h2">
@@ -88,3 +89,5 @@ export default function IndexSection({ projectRows, certRows, reg, onOpenLightbo
     </section>
   )
 }
+
+export default memo(IndexSection)
