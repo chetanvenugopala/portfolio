@@ -6,7 +6,7 @@
 
 I’m curious about how technology can solve real problems. I use this portfolio to share what I’m learning, the projects I’m building, and the ideas I’m exploring across software, data, AI, and connected devices.
 
-<a href="https://portfolio-beta-gilt-29.vercel.app/">
+<a href="https://chetanvenugopala.vercel.app">
   <img src="https://img.shields.io/badge/EXPLORE%20MY%20PORTFOLIO-Click%20to%20visit-7d84ef?style=for-the-badge&logo=vercel&logoColor=white&labelColor=242426" alt="Explore my portfolio" />
 </a>
 
