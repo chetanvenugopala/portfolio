@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Chetan mascot mark</title>
+  <desc id="desc">A pink cartoon character hanging from a yellow letter T.</desc>
+  <rect width="512" height="512" rx="112" fill="#2731e8"/>
+  <path d="M92 114h328v70H287v210h-62V184H92z" fill="#ffe98a" stroke="#0c0c10" stroke-width="12" stroke-linejoin="round"/>
+  <g stroke="#0c0c10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M192 208c-17 7-29 23-29 42 0 27 21 49 48 49h90c27 0 48-22 48-49 0-19-12-35-29-42" fill="none" stroke-width="17"/>
+    <path d="M180 218c-8-42 18-83 61-91 49-9 94 27 94 76v47c0 48-34 80-78 80h-26c-43 0-76-32-76-80z" fill="#f45b93" stroke-width="12"/>
+    <path d="M177 241c-21-2-38 7-44 25-6 19 6 37 27 42l46 9" fill="#f45b93" stroke-width="12"/>
+    <path d="M335 241c21-2 38 7 44 25 6 19-6 37-27 42l-46 9" fill="#f45b93" stroke-width="12"/>
+    <ellipse cx="216" cy="204" rx="25" ry="30" fill="#fff3c4" stroke-width="8"/>
+    <ellipse cx="282" cy="204" rx="25" ry="30" fill="#fff3c4" stroke-width="8"/>
+    <circle cx="224" cy="207" r="8" fill="#0c0c10" stroke="none"/>
+    <circle cx="290" cy="207" r="8" fill="#0c0c10" stroke="none"/>
+    <path d="M240 246c11 12 25 12 36 0" fill="none" stroke-width="8"/>
+    <path d="M219 307v38M278 307v38" fill="none" stroke-width="15"/>
+    <path d="M194 346c3-18 17-28 34-28s30 10 34 28c-18 12-50 12-68 0zM253 346c3-18 17-28 34-28s30 10 34 28c-18 12-50 12-68 0z" fill="#f6f1e3" stroke-width="9"/>
+  </g>
+  <circle cx="135" cy="141" r="10" fill="#b9e27c"/>
+  <circle cx="380" cy="374" r="9" fill="#ff4a2e"/>
+</svg>

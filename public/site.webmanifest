@@ -1,0 +1,12 @@
+{
+  "name": "Chetan’s Portfolio",
+  "short_name": "Chetan",
+  "description": "Chetan Venugopala’s portfolio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2731e8",
+  "theme_color": "#2731e8",
+  "icons": [
+    { "src": "/chetan-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
