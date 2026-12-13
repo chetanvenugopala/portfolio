@@ -7,6 +7,6 @@
   "background_color": "#2731e8",
   "theme_color": "#2731e8",
   "icons": [
-    { "src": "/chetan-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
