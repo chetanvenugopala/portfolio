@@ -81,15 +81,6 @@ I’m studying for a **B.Tech in Computer Science at CMR University** (2025–20
 
 </details>
 
-## Run this project locally
-
-```bash
-npm install
-npm run dev
-```
-
-To create a production build, run `npm run build`. I keep my portfolio content—projects, education, skills, links, and colors—in [`src/portfolio.tsx`](src/portfolio.tsx).
-
 
 <div align="center">
 
