@@ -62,7 +62,7 @@ export default function ResumeSheet({
 
         <div className="bkm-rv-contacts">
           {RESUME_DATA.contacts.map((c) => {
-            const safeHref = sanitizeHref(c.href, { allowMailto: true, allowTel: true })
+            const safeHref = sanitizeHref(c.href, { allowMailto: true })
             const isExternal = Boolean(safeHref && safeHref.startsWith("http"))
             return (
               <div key={c.label} className="bkm-rv-chip">

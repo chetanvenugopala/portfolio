@@ -211,6 +211,38 @@ export const RESUME_DATA = {
       focuses: ["java"],
       githubUrl: "https://github.com/chetanvenugopala/RailBook",
     },
+    {
+      name: "ScamCheck",
+      subtitle: "Link & Message Risk Checker",
+      typeLabel: "Cybersecurity · Full-Stack",
+      year: "2026",
+      bullets: [
+        "Built a fraud-awareness app that analyzes message text and URLs, then presents risk levels with matched evidence and plain-language explanations.",
+        "Designed a modular weighted detection pipeline with rules for suspicious domains, brand lookalikes, urgency, KYC and fee requests, lottery claims, OTP requests and APK-install prompts.",
+        "Implemented a Next.js API with browser-local check history and RDAP domain-age lookups, backed by 169 automated tests across 11 files.",
+      ],
+      challenge: "Turn suspicious links and messages into understandable, evidence-backed risk signals without storing message text on a server.",
+      note: "Security-focused web application",
+      tags: ["Next.js", "TypeScript", "Security", "RDAP", "Vitest"],
+      focuses: ["fullstack", "ai"],
+      githubUrl: "https://github.com/chetanvenugopala/ScamCheck",
+    },
+    {
+      name: "Proofline",
+      subtitle: "Resume Review & Career Toolkit",
+      typeLabel: "Full-Stack Web App",
+      year: "2026",
+      bullets: [
+        "Built a browser-based resume toolkit supporting PDF, TXT, Markdown and HTML review, plus a CV Studio for adding text overlays to PDFs and exporting edited copies.",
+        "Implemented public GitHub profile analysis, job-description matching, resume version comparison and a progress dashboard for browser-stored reviews.",
+        "Added optional Gemini assistance with clear limitations, including no OCR for scanned PDFs and no cloud sync.",
+      ],
+      challenge: "Make resume improvement practical and private by combining document review, career matching and version tracking in the browser.",
+      note: "Privacy-first career tooling",
+      tags: ["React", "Vite", "PDF.js", "pdf-lib", "Gemini"],
+      focuses: ["fullstack", "ai"],
+      githubUrl: "https://github.com/chetanvenugopala/Proofline",
+    },
   ] as ResumeProjectItem[],
   skills: [
     {
