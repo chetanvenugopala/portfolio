@@ -1,0 +1,21 @@
+import { useEffect, useMemo, useState } from "react"
+import { portfolio } from "./portfolio"
+import "./switchboard.css"
+
+function SwitchField() {
+  const [on, setOn] = useState<number[]>([])
+  useEffect(() => { const id = window.setInterval(() => setOn((v) => [...v.slice(-34), Math.floor(Math.random() * 72)]), 220); return () => window.clearInterval(id) }, [])
+  return <div className="sb-field" aria-hidden="true">{Array.from({ length: 72 }, (_, i) => <i key={i} className={on.includes(i) || i % 17 === 0 ? "is-on" : ""} />)}</div>
+}
+
+export default function SwitchboardPortfolio() {
+  const projects = useMemo(() => (portfolio.projects ?? []).filter((p) => !["ClassVitals", "RailBook"].includes(p.name)), [])
+  return <main className="sb-site" onContextMenu={(e) => { if ((e.target as HTMLElement).closest(".sb-hero")) e.preventDefault() }}>
+    <section className="sb-hero" id="top" onContextMenu={(e) => e.preventDefault()}><SwitchField /><header className="sb-nav"><a className="sb-logo" href="#top">CV<span>_folio</span></a><nav><a href="#work">Work</a><a href="#archive">Archive</a><a href="#about">About</a><a href={portfolio.cvUrl || undefined} download>Résumé ↗</a></nav></header><div className="sb-hero-copy"><p className="sb-kicker">COMPUTER SCIENCE STUDENT · DEVELOPER</p><h1>Chetan<br /><em>Venugopala</em></h1><p className="sb-lede">I build practical products across full-stack development, AI integration and connected technology.</p><a className="sb-button" href="#work">See the work ↓</a></div><div className="sb-hero-foot"><span>Based in Bengaluru, India</span><span>Scroll to explore</span></div></section>
+    <section className="sb-intro" id="about"><p className="sb-kicker">01 · PROFILE</p><h2>Curious by default.<br /><span>Useful by design.</span></h2><p>I’m a Computer Science student at CMR University, learning by building across software, AI, data and hardware. I like interfaces that explain themselves, systems that hold up under real use, and projects that turn messy problems into clear next steps.</p><div className="sb-stats"><div><strong>8.5</strong><span>CGPA</span></div><div><strong>2025–29</strong><span>B.Tech CSE</span></div><div><strong>04+</strong><span>Core builds</span></div></div></section>
+    <section className="sb-work" id="work"><div className="sb-section-head"><p className="sb-kicker">02 · SELECTED WORK</p><span>{projects.length} builds</span></div><div className="sb-project-grid">{projects.map((p, i) => <article className="sb-project" key={p.name}><div className="sb-project-top"><span>0{i + 1}</span><span>{p.year}</span></div><div className="sb-project-demo"><div className="sb-demo-lines" /><div className="sb-demo-dot" /><span>{p.kind}</span></div><div className="sb-project-copy"><h3>{p.name}</h3><p>{p.tagline}</p><a href={p.href} target="_blank" rel="noreferrer">Open on GitHub ↗</a></div></article>)}</div></section>
+    <section className="sb-archive" id="archive"><div className="sb-section-head"><p className="sb-kicker">03 · ARCHIVE</p><span>Project repository</span></div><div className="sb-repo-grid">{projects.map((p, i) => <a className="sb-repo" href={p.href} target="_blank" rel="noreferrer" key={p.name}><span>0{i + 1}</span><strong>{p.name}</strong><small>{p.kind}</small><b>GitHub ↗</b></a>)}</div></section>
+    <section className="sb-process"><p className="sb-kicker">04 · HOW I WORK</p>{[["Sketch the interaction", "I prototype the motion and the decision points before polishing the pixels."], ["Build with real material", "Real data, real devices and the awkward edge cases make the work stronger."], ["Measure before it ships", "I test the experience at multiple sizes and keep the useful parts simple."]].map(([title, text], i) => <div className="sb-process-row" key={title}><span>0{i + 1}</span><h3>{title}</h3><p>{text}</p></div>)}</section>
+    <section className="sb-contact"><p className="sb-kicker">05 · LET’S CONNECT</p><h2>Have a useful<br /><em>problem to solve?</em></h2><a className="sb-email" href={`mailto:${portfolio.email}`}>{portfolio.email} ↗</a></section><footer className="sb-footer"><span>© 2026 Chetan Venugopala</span><div>{(portfolio.links ?? []).map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}</div><a href="#top">Back to top ↑</a></footer>
+  </main>
+}
