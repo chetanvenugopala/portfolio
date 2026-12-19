@@ -111,7 +111,8 @@ export function buildWallItems(projects: PortfolioProject[], links: PortfolioLin
 }
 
 export function buildProjectRows(projects: PortfolioProject[], wallLength: number, fallbackYear: string): IndexRowItem[] {
-  return projects.map((p, i) => ({
+  const indexProjects = projects.filter((p) => !["ClassVitals", "RailBook"].includes(p.name))
+  return indexProjects.map((p, i) => ({
     name: p.name,
     meta: p.kind || p.tag || "Project",
     year: p.year || fallbackYear,
