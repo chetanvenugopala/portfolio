@@ -1,9 +1,11 @@
 import React from "react"
 import { createRoot } from "react-dom/client"
-import SwitchboardPortfolio from "./SwitchboardPortfolio"
+import PortfolioTemplate from "./components/ui/portfolio-template"
+import { portfolio } from "./portfolio"
+import "./styles.css"
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <SwitchboardPortfolio />
+    <PortfolioTemplate {...portfolio} />
   </React.StrictMode>,
 )
